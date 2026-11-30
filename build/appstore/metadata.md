@@ -85,7 +85,7 @@ FEATURES
 • Every entry records the app it came from, with its icon, and when you first and last copied it
 • Point at any row for a card with a content preview, metadata, and copy history
 • Pin the entries you use every day, arrange their priority, and keep them safe when clearing routine history
-• Save any image as PNG, JPEG or WebP, and any text as plain text, Markdown or SVG, from the right-click menu, the save button on each row, or ⌥S
+• Save any image as PNG, JPEG or WebP, and any text as plain text or Markdown (SVG markup also as SVG), from the right-click menu, the save button on each row, or ⌥S
 • Export your statistics, and optionally your history, to a backup file and import it on a new Mac
 • Keyboard throughout: ⌘1 to ⌘9 to pick an entry, ⌥P to pin, ⌥S to save as a file, ⌥⌫ to delete, Esc to dismiss
 • A global shortcut you can rebind to whatever is free on your Mac

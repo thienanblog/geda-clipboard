@@ -16,7 +16,8 @@ changes and the patch version for fixes.
   Images save as PNG, JPEG or lossless WebP; PNG is the stored copy written
   unchanged. Text saves as plain text or Markdown, and text that is SVG markup
   also as SVG. File names carry the save time, such as
-  `geda-20261130-143205.png`, and never replace an existing file.
+  `geda-20261130-143205.png`. Saving straight into a folder never replaces an
+  existing file; the save panel asks before replacing one.
 - Preferences › Clipboard › Saving files chooses between a save panel for every
   file and saving straight into a chosen folder. Saving to a folder shows a
   confirmation in the popup with a link to Finder or Explorer.

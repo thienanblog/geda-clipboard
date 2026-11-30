@@ -84,6 +84,8 @@ export function RequestNotificationPermission():Promise<string>;
 
 export function RequestPastePermission():Promise<boolean>;
 
+export function ResetSettings():Promise<settings.Settings>;
+
 export function ResetStatistics():Promise<void>;
 
 export function RevealSavedFile():Promise<void>;

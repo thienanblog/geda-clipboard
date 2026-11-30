@@ -154,6 +154,10 @@ export function RequestPastePermission() {
   return window['go']['main']['App']['RequestPastePermission']();
 }
 
+export function ResetSettings() {
+  return window['go']['main']['App']['ResetSettings']();
+}
+
 export function ResetStatistics() {
   return window['go']['main']['App']['ResetStatistics']();
 }

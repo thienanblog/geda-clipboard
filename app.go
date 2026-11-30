@@ -867,26 +867,29 @@ func (a *App) saveToFolder(cfg settings.Settings, name string, data []byte) (Sav
 // and a sheet attached to a hidden window never appears.
 func (a *App) saveWithPanel(title, name, ext string, data []byte) (SaveResult, error) {
 	_, epoch, _ := a.closePopup(popupCloseRequested, false)
-	// Showing the panel activates Geda; once it closes, hand focus back to the
-	// app the user came from, unless they reopened the popup meanwhile.
+
+	path, err := savefile.ChoosePath(title, name, ext)
+	// Showing the panel activated Geda; once the save is done, hand focus back
+	// to the app the user came from -- unless they reopened the popup, clicked
+	// elsewhere or switched apps while a slow write was still running.
+	guard, canRestore := clipboard.CaptureFocusGuard()
 	defer func() {
-		if a.popupStillClosed(epoch) {
+		if canRestore && a.canFinishPopupAction(epoch, guard) {
 			clipboard.RestoreFocus()
 		}
 	}()
-
-	path, err := savefile.ChoosePath(title, name, ext)
 	if err == nil && path != "" {
 		err = savefile.WriteChosen(path, data)
 	}
 	if err != nil {
 		// The popup is already gone, so an error returned to it would never be
-		// seen; a notification is the only place left to report it.
-		if notifyErr := notify.Send(notify.Notification{
-			Title: "Could not save the file",
-			Body:  err.Error(),
-		}); notifyErr != nil {
-			log.Println("notify:", notifyErr)
+		// seen, and a notification may be turned off. A dialog always shows.
+		if _, dialogErr := wruntime.MessageDialog(a.ctx, wruntime.MessageDialogOptions{
+			Type:    wruntime.ErrorDialog,
+			Title:   "Could not save the file",
+			Message: err.Error(),
+		}); dialogErr != nil {
+			log.Println("save error dialog:", dialogErr)
 		}
 		return SaveResult{}, err
 	}
@@ -929,9 +932,15 @@ func (a *App) ChooseSaveFolder() (settings.Settings, error) {
 		return a.GetSettings(), fmt.Errorf("folder picker unavailable")
 	}
 	cfg := a.settings.Get()
+	// Wails refuses to open the picker at all when the default directory is
+	// missing, so a deleted or unmounted folder must not block choosing anew.
+	start := cfg.SaveFolder
+	if info, statErr := os.Stat(start); start != "" && (statErr != nil || !info.IsDir()) {
+		start = ""
+	}
 	path, err := wruntime.OpenDirectoryDialog(a.ctx, wruntime.OpenDialogOptions{
 		Title:                "Choose a Folder for Saved Files",
-		DefaultDirectory:     cfg.SaveFolder,
+		DefaultDirectory:     start,
 		CanCreateDirectories: true,
 	})
 	if err != nil || path == "" {
@@ -1485,6 +1494,13 @@ func (a *App) SaveSettings(s settings.Settings) (settings.Settings, error) {
 func frontendSettings(s settings.Settings) settings.Settings {
 	s.SaveFolderBookmark = ""
 	return s
+}
+
+// ResetSettings restores every preference to its default, including clearing
+// the save folder and the access grant kept for it.
+func (a *App) ResetSettings() (settings.Settings, error) {
+	saved, err := a.settings.Save(settings.Defaults())
+	return frontendSettings(saved), err
 }
 
 // DefaultSettings returns a pristine preference set, for the "reset" action.

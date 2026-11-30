@@ -713,11 +713,25 @@ function onMenuSave(format: string): void {
   if (index >= 0) void saveItem(index, format)
 }
 
-/** A press outside an open menu closes it, the way native menus behave. */
+/** Set when a press only dismissed the menu, so its click is dropped. */
+let swallowClick = false
+
+/** A press outside an open menu closes it and does nothing else, the way
+ *  native menus behave. Without swallowing the click, dismissing the menu by
+ *  clicking another row would also choose that row and paste it. */
 function onWindowMouseDown(event: MouseEvent): void {
+  swallowClick = false
   if (!menu.value) return
   if (event.target instanceof Element && event.target.closest('.row-menu-layer .menu')) return
   closeMenu()
+  swallowClick = event.button === 0
+}
+
+function onWindowClick(event: MouseEvent): void {
+  if (!swallowClick) return
+  swallowClick = false
+  event.preventDefault()
+  event.stopPropagation()
 }
 
 function onRowEnter(index: number): void {
@@ -945,6 +959,7 @@ onMounted(() => {
 
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('mousedown', onWindowMouseDown, true)
+  window.addEventListener('click', onWindowClick, true)
   // The window can regain focus without a fresh show -- Windows hands focus
   // from the native frame into the web view after the popup appears -- and the
   // search field has to get the caret back each time.
@@ -977,6 +992,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('mousedown', onWindowMouseDown, true)
+  window.removeEventListener('click', onWindowClick, true)
   window.clearTimeout(savedTimer)
   window.removeEventListener('focus', focusSearch)
   window.clearTimeout(errorTimer)
@@ -1176,7 +1192,6 @@ onUnmounted(() => {
               aria-haspopup="menu"
               :aria-label="`Save ${rowDescription(row.item)} as a file`"
               @mousedown="keepSearchFocus"
-              @keydown.enter.stop.prevent="openSaveMenu(row.index, $event as unknown as MouseEvent)"
               @click.stop="openSaveMenu(row.index, $event)"
             >
               <svg viewBox="0 0 16 16" aria-hidden="true">

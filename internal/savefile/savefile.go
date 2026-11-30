@@ -12,6 +12,7 @@ package savefile
 
 import (
 	"bytes"
+	"encoding/xml"
 	"errors"
 	"fmt"
 	"image"
@@ -19,6 +20,7 @@ import (
 	"image/draw"
 	"image/jpeg"
 	"image/png"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -91,47 +93,45 @@ func Extension(f Format) string {
 	return string(f)
 }
 
-// IsSVGMarkup reports whether text is a standalone SVG document: an <svg>
-// root element, optionally preceded by an XML declaration, comments or a
-// doctype, and closed at the end. Anything looser would offer .svg for HTML
-// that merely contains an inline icon, which no image viewer could open.
+// IsSVGMarkup reports whether text is a standalone SVG document: well-formed
+// XML with a single <svg> root, optionally surrounded by an XML declaration,
+// comments, processing instructions or a doctype. Anything looser would offer
+// .svg for HTML that merely contains an inline icon, or for a fragment cut off
+// mid-document, and no image viewer could open the file.
 func IsSVGMarkup(text string) bool {
-	s := strings.TrimSpace(strings.TrimPrefix(text, "\uFEFF"))
+	// Most text is not markup at all; skip the parser for it.
+	if !strings.Contains(text, "<svg") {
+		return false
+	}
+	decoder := xml.NewDecoder(strings.NewReader(strings.TrimPrefix(text, "\uFEFF")))
+	decoder.Strict = true
+	// Hand-written SVG often uses HTML entities such as &nbsp; in <text>.
+	decoder.Entity = xml.HTMLEntity
+	depth := 0
+	sawRoot := false
 	for {
-		switch {
-		case strings.HasPrefix(s, "<?"):
-			end := strings.Index(s, "?>")
-			if end < 0 {
+		tok, err := decoder.Token()
+		if errors.Is(err, io.EOF) {
+			return sawRoot && depth == 0
+		}
+		if err != nil {
+			return false
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			if depth == 0 {
+				if sawRoot || t.Name.Local != "svg" {
+					return false
+				}
+				sawRoot = true
+			}
+			depth++
+		case xml.EndElement:
+			depth--
+		case xml.CharData:
+			if depth == 0 && len(bytes.TrimSpace(t)) > 0 {
 				return false
 			}
-			s = strings.TrimSpace(s[end+2:])
-		case strings.HasPrefix(s, "<!--"):
-			end := strings.Index(s, "-->")
-			if end < 0 {
-				return false
-			}
-			s = strings.TrimSpace(s[end+3:])
-		case strings.HasPrefix(s, "<!"):
-			end := strings.Index(s, ">")
-			if end < 0 {
-				return false
-			}
-			s = strings.TrimSpace(s[end+1:])
-		default:
-			if !strings.HasPrefix(s, "<svg") || len(s) < 5 {
-				return false
-			}
-			switch s[4] {
-			case ' ', '\t', '\n', '\r', '>', '/':
-			default:
-				return false
-			}
-			if strings.HasSuffix(s, "</svg>") {
-				return true
-			}
-			// "/>" closes the document only when it closes the root itself;
-			// otherwise it is a child element of markup cut off before </svg>.
-			return strings.HasSuffix(s, "/>") && strings.Index(s, ">") == len(s)-1
 		}
 	}
 }

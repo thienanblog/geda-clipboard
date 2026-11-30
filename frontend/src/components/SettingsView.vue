@@ -351,8 +351,16 @@ function onIgnoredInput(): void {
 
 async function resetDefaults(): Promise<void> {
   if (!window.confirm('Reset all preferences to their defaults? Clipboard history and pins will be kept.')) return
-  cfg.value = await App.DefaultSettings()
-  await save()
+  // Reset goes through its own call: an ordinary save keeps the save folder,
+  // so the folder and its access grant would otherwise survive a reset.
+  try {
+    const stored = await App.ResetSettings()
+    cfg.value = stored
+    ignoredText.value = (stored.ignoredApps ?? []).join('\n')
+    flash('Saved')
+  } catch (err) {
+    flash(String(err))
+  }
 }
 
 const backupIncludeHistory = ref(false)
