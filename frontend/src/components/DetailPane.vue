@@ -45,6 +45,11 @@ const pinHint = computed(() =>
   `Press ${combo(sym.alt, 'P')} to ${props.item?.pinned ? 'unpin' : 'pin'}.`,
 )
 const deleteHint = computed(() => `Press ${combo(sym.alt, sym.del)} to delete.`)
+const saveHint = computed(() =>
+  props.item?.kind === 'image' || props.item?.kind === 'text'
+    ? `Press ${combo(sym.alt, 'S')} to save as a file.`
+    : '',
+)
 </script>
 
 <template>
@@ -96,6 +101,7 @@ const deleteHint = computed(() => `Press ${combo(sym.alt, sym.del)} to delete.`)
       <p class="hints">
         {{ pinHint }}<br />
         {{ deleteHint }}
+        <template v-if="saveHint"><br />{{ saveHint }}</template>
       </p>
     </template>
   </aside>

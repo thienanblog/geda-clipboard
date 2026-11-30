@@ -154,6 +154,43 @@ export namespace main {
 	        this.hotkeyError = source["hotkeyError"];
 	    }
 	}
+	export class SaveResult {
+	    name: string;
+	    folder: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SaveResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.folder = source["folder"];
+	    }
+	}
+
+}
+
+export namespace savefile {
+	
+	export class Option {
+	    format: string;
+	    label: string;
+	    extension: string;
+	    original: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Option(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.format = source["format"];
+	        this.label = source["label"];
+	        this.extension = source["extension"];
+	        this.original = source["original"];
+	    }
+	}
 
 }
 
@@ -180,6 +217,9 @@ export namespace settings {
 	    previewOnHover: boolean;
 	    imagePreviewSize: string;
 	    clearPinnedOnHistoryClear: boolean;
+	    saveLocation: string;
+	    saveFolder: string;
+	    saveFolderBookmark?: string;
 	    layoutVersion: number;
 	
 	    static createFrom(source: any = {}) {
@@ -208,6 +248,9 @@ export namespace settings {
 	        this.previewOnHover = source["previewOnHover"];
 	        this.imagePreviewSize = source["imagePreviewSize"];
 	        this.clearPinnedOnHistoryClear = source["clearPinnedOnHistoryClear"];
+	        this.saveLocation = source["saveLocation"];
+	        this.saveFolder = source["saveFolder"];
+	        this.saveFolderBookmark = source["saveFolderBookmark"];
 	        this.layoutVersion = source["layoutVersion"];
 	    }
 	}

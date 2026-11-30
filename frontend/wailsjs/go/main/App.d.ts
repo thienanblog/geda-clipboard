@@ -6,10 +6,13 @@ import {backup} from '../models';
 import {store} from '../models';
 import {statistics} from '../models';
 import {tray} from '../models';
+import {savefile} from '../models';
 
 export function CheckForUpdates():Promise<void>;
 
 export function ChooseBackup():Promise<main.BackupPreview>;
+
+export function ChooseSaveFolder():Promise<settings.Settings>;
 
 export function ClearAll():Promise<void>;
 
@@ -82,6 +85,12 @@ export function RequestNotificationPermission():Promise<string>;
 export function RequestPastePermission():Promise<boolean>;
 
 export function ResetStatistics():Promise<void>;
+
+export function RevealSavedFile():Promise<void>;
+
+export function SaveAsFile(arg1:string,arg2:string):Promise<main.SaveResult>;
+
+export function SaveOptions(arg1:string):Promise<Array<savefile.Option>>;
 
 export function SaveSettings(arg1:settings.Settings):Promise<settings.Settings>;
 

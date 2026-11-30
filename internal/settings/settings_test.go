@@ -309,3 +309,26 @@ func TestCaptureAndNotificationPreferencesMigrateAndPersist(t *testing.T) {
 		t.Fatal("explicit false preferences must survive reload")
 	}
 }
+
+func TestNormaliseSaveLocation(t *testing.T) {
+	cases := []struct {
+		name     string
+		location string
+		folder   string
+		want     string
+	}{
+		{"default", "", "", SaveAsk},
+		{"unknown value", "cloud", "/tmp", SaveAsk},
+		{"folder without a path", SaveToFolder, "", SaveAsk},
+		{"folder with a path", SaveToFolder, "/tmp/saved", SaveToFolder},
+	}
+	for _, tc := range cases {
+		s := Defaults()
+		s.SaveLocation = tc.location
+		s.SaveFolder = tc.folder
+		s.normalise()
+		if s.SaveLocation != tc.want {
+			t.Errorf("%s: SaveLocation = %q, want %q", tc.name, s.SaveLocation, tc.want)
+		}
+	}
+}

@@ -22,6 +22,16 @@ const (
 	PlacementMenuBar = "menubar"
 )
 
+// Values for Settings.SaveLocation.
+const (
+	// SaveAsk opens a save panel for every file. It is the default because it
+	// needs no setup and works in the sandbox without any stored access.
+	SaveAsk = "ask"
+	// SaveToFolder writes straight into Settings.SaveFolder with a
+	// timestamped name and no panel.
+	SaveToFolder = "folder"
+)
+
 // Image preview size values used by Settings.ImagePreviewSize.
 const (
 	PreviewCompact     = "compact"
@@ -98,6 +108,18 @@ type Settings struct {
 	// clearing. It defaults off so a routine clear cannot discard favourites.
 	ClearPinnedOnHistoryClear bool `json:"clearPinnedOnHistoryClear"`
 
+	// SaveLocation decides where "Save as File" writes: SaveAsk or
+	// SaveToFolder.
+	SaveLocation string `json:"saveLocation"`
+
+	// SaveFolder is the folder used by SaveToFolder, and SaveFolderBookmark
+	// the sandbox access token that reopens it after a relaunch. Both are set
+	// only by the folder picker; the app keeps them when the preferences UI
+	// saves, so a round trip through the frontend cannot replace the folder
+	// with one the user never granted.
+	SaveFolder         string `json:"saveFolder"`
+	SaveFolderBookmark string `json:"saveFolderBookmark,omitempty"`
+
 	// LayoutVersion records which popup layout the stored sizes were chosen
 	// for, so a layout change can adjust them once. The app owns it: whatever
 	// arrives from the preferences UI is overwritten on save.
@@ -131,6 +153,7 @@ func Defaults() Settings {
 		PopupPlacement:      PlacementCursor,
 		PreviewOnHover:      true,
 		ImagePreviewSize:    PreviewComfortable,
+		SaveLocation:        SaveAsk,
 		LayoutVersion:       layoutFlyout,
 	}
 }
@@ -186,6 +209,11 @@ func (s *Settings) normalise() {
 	case PreviewCompact, PreviewComfortable, PreviewLarge:
 	default:
 		s.ImagePreviewSize = d.ImagePreviewSize
+	}
+	// Writing to a folder that was never chosen has nowhere to go, so the
+	// panel takes over until one is picked.
+	if s.SaveLocation != SaveToFolder || s.SaveFolder == "" {
+		s.SaveLocation = SaveAsk
 	}
 	if s.IgnoredApps == nil {
 		s.IgnoredApps = []string{}

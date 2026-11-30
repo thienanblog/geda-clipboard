@@ -7,7 +7,7 @@ const ids = (query, capabilities = desktop) => searchSettings(query, capabilitie
 
 test('search finds cross-category controls with case, accents and multiple words', () => {
   assert.deepEqual(ids('  HiStOrY  LIMIT '), ['history-limit'])
-  assert.deepEqual(ids('thư mục'), ['capture-files'])
+  assert.deepEqual(ids('thư mục'), ['capture-files', 'save-files'])
   assert.deepEqual(ids('phím tắt'), ['hotkey'])
   assert.ok(ids('privacy').includes('notification-preview'))
   assert.deepEqual(ids(''), [])
@@ -28,4 +28,9 @@ test('search only exposes controls supported by the current build and platform',
 test('search finds backup by English and Vietnamese terms', () => {
   assert.deepEqual(ids('export'), ['backup'])
   assert.deepEqual(ids('sao lưu'), ['backup'])
+})
+
+test('search finds saving files by format and Vietnamese terms', () => {
+  assert.deepEqual(ids('webp'), ['save-files'])
+  assert.deepEqual(ids('lưu tệp'), ['save-files'])
 })

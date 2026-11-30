@@ -7,8 +7,9 @@ import type { store } from '../../wailsjs/go/models'
 import * as App from '../../wailsjs/go/main/App'
 import { EventsOn } from '../../wailsjs/runtime/runtime'
 import { rowLabel } from '../lib/format'
-import { combo, hasPrimary, sym } from '../lib/keys'
+import { combo, hasPrimary, isMac, sym } from '../lib/keys'
 import DetailPane from './DetailPane.vue'
+import RowMenu, { type RowAction } from './RowMenu.vue'
 
 const emit = defineEmits<{
   /** Ask the shell to open preferences on a specific tab. */
@@ -54,6 +55,30 @@ const flyoutTop = ref(8)
 const errorMessage = ref('')
 let errorTimer: number | undefined
 
+const pasteOnSelect = ref(true)
+/** 'ask' or 'folder'; only a folder save leaves the popup open to confirm. */
+const saveLocation = ref('ask')
+
+/** The open row menu, tied to an entry id rather than a row index so a
+ *  history refresh underneath it cannot retarget the action. */
+interface MenuState {
+  id: string
+  x: number
+  y: number
+  mode: 'context' | 'save'
+}
+const menu = ref<MenuState | null>(null)
+const rowMenu = ref<InstanceType<typeof RowMenu> | null>(null)
+const menuItem = computed(() => {
+  const open = menu.value
+  return open ? items.value.find((item) => item.id === open.id) ?? null : null
+})
+
+/** Confirmation for a file written straight into the save folder. */
+const savedNotice = ref<{ name: string; folder: string } | null>(null)
+let savedTimer: number | undefined
+const revealLabel = computed(() => (isMac() ? 'Show in Finder' : 'Show in Explorer'))
+
 const empty = computed(() => items.value.length === 0)
 const filtersActive = computed(() => contentFilter.value !== 'all' || sourceFilter.value !== '')
 const kindFilters = computed<Array<{ value: ContentFilter; label: string }>>(() => [
@@ -82,6 +107,7 @@ const showDetail = computed(
     previewOnHover.value &&
     gutter.value > 0 &&
     detailSummary.value !== null &&
+    menu.value === null &&
     (hovered.value >= 0 || keyboardNav.value),
 )
 
@@ -366,6 +392,9 @@ async function loadSettings(): Promise<void> {
       ? cfg.imagePreviewSize as 'compact' | 'large'
       : 'comfortable'
     clearPinnedOnHistoryClear.value = cfg.clearPinnedOnHistoryClear
+    // Builds without a paste-back path only copy, whatever the preference says.
+    pasteOnSelect.value = cfg.pasteOnSelect && (await App.PasteSupported())
+    saveLocation.value = cfg.saveLocation
   } catch {
     /* Defaults are fine if preferences cannot be read. */
   }
@@ -397,6 +426,11 @@ function focusSearch(): void {
 /** State a newly shown popup starts from: no search and the newest entry
  *  highlighted. */
 function resetForOpen(): void {
+  closeMenu()
+  // A notice from before the popup closed -- including an error from a save
+  // panel, which was also posted as a notification -- is stale by now.
+  savedNotice.value = null
+  errorMessage.value = ''
   query.value = ''
   contentFilter.value = 'all'
   sourceFilter.value = ''
@@ -574,6 +608,118 @@ async function clearAll(): Promise<void> {
   }
 }
 
+/** Writes an entry out as a file. An empty format means the entry's default
+ *  (PNG for images, plain text for text, SVG for SVG markup). With "ask" the Go
+ *  side hides the popup and shows a save panel, so nothing is shown here. */
+let saving = false
+
+async function saveItem(index: number, format = ''): Promise<void> {
+  const item = items.value[index]
+  if (!item || (item.kind !== 'image' && item.kind !== 'text')) return
+  // Converting a large image can take a moment before any panel or notice
+  // appears; a second press in that gap would otherwise save it twice.
+  if (saving) return
+  saving = true
+  try {
+    const result = await App.SaveAsFile(item.id, format)
+    if (result.name && saveLocation.value === 'folder') {
+      savedNotice.value = { name: result.name, folder: result.folder }
+      window.clearTimeout(savedTimer)
+      savedTimer = window.setTimeout(() => (savedNotice.value = null), 6000)
+    }
+  } catch (err) {
+    showError(String(err))
+  } finally {
+    saving = false
+  }
+}
+
+async function revealSaved(): Promise<void> {
+  savedNotice.value = null
+  try {
+    await App.RevealSavedFile()
+  } catch (err) {
+    showError(String(err))
+  }
+}
+
+function openMenu(index: number, x: number, y: number, mode: 'context' | 'save'): void {
+  const item = items.value[index]
+  if (!item) return
+  selected.value = index
+  hovered.value = -1
+  menu.value = { id: item.id, x, y, mode }
+}
+
+function closeMenu(): void {
+  menu.value = null
+}
+
+function onRowContextMenu(index: number, event: MouseEvent): void {
+  openMenu(index, event.clientX, event.clientY, 'context')
+}
+
+/** The save button opens the format list just below itself. */
+function openSaveMenu(index: number, event: MouseEvent): void {
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  openMenu(index, rect.left, rect.bottom + 2, 'save')
+}
+
+/** Opens the context menu from the keyboard, beside the selected row. The
+ *  row may be scrolled out of the rendered range, so it is brought into view
+ *  first; the menu opens a frame later, after the scroll event that would
+ *  otherwise close it again. */
+function openMenuForSelection(): void {
+  if (empty.value) return
+  const index = selected.value
+  const open = () => {
+    const row = rowEls.get(index)
+    if (!row) return
+    const rect = row.getBoundingClientRect()
+    openMenu(index, rect.left + 24, rect.top + Math.min(rect.height, 30), 'context')
+  }
+  scrollSelectedIntoView()
+  requestAnimationFrame(() => requestAnimationFrame(open))
+}
+
+function menuIndex(): number {
+  const open = menu.value
+  return open ? items.value.findIndex((item) => item.id === open.id) : -1
+}
+
+function onMenuAction(action: RowAction): void {
+  const index = menuIndex()
+  closeMenu()
+  if (index < 0) return
+  switch (action) {
+    case 'use':
+      void activate(index)
+      break
+    case 'copy':
+      void copyOnly(index)
+      break
+    case 'pin':
+      void togglePin(index)
+      break
+    case 'delete':
+      void remove(index)
+      break
+  }
+}
+
+function onMenuSave(format: string): void {
+  const index = menuIndex()
+  closeMenu()
+  if (index >= 0) void saveItem(index, format)
+}
+
+/** A press outside an open menu closes it, the way native menus behave. */
+function onWindowMouseDown(event: MouseEvent): void {
+  if (!menu.value) return
+  if (event.target instanceof Element && event.target.closest('.row-menu-layer .menu')) return
+  closeMenu()
+}
+
 function onRowEnter(index: number): void {
   selected.value = index
   keyboardNav.value = false
@@ -613,6 +759,9 @@ function searchHasSelection(): boolean {
 }
 
 function onKeydown(event: KeyboardEvent): void {
+  // An open row menu owns the keyboard until it closes.
+  if (menu.value && rowMenu.value?.handleKey(event)) return
+
   if (event.key === 'Escape' && event.target instanceof HTMLSelectElement) {
     event.preventDefault()
     focusSearch()
@@ -667,6 +816,21 @@ function onKeydown(event: KeyboardEvent): void {
     if (searchHasText()) return
     event.preventDefault()
     void remove(selected.value)
+    return
+  }
+
+  // ⌥S saves the selected entry as a file in its default format. The search
+  // field would otherwise type a character for it, so it is always claimed.
+  if (event.altKey && event.code === 'KeyS' && !hasPrimary(event)) {
+    event.preventDefault()
+    void saveItem(selected.value)
+    return
+  }
+
+  // The context-menu key and Shift+F10 open the row menu without a mouse.
+  if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+    event.preventDefault()
+    openMenuForSelection()
     return
   }
 
@@ -729,6 +893,11 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+// The entry under an open menu can be deleted or evicted by a refresh.
+watch(menuItem, (item) => {
+  if (menu.value && !item) closeMenu()
+})
+
 watch([query, contentFilter, sourceFilter], () => {
   selected.value = 0
   hovered.value = -1
@@ -755,6 +924,9 @@ function measure(): void {
 
 function onScroll(): void {
   scrollTop.value = listEl.value?.scrollTop ?? 0
+  // The menu is anchored to where the row was; once the row moves it points
+  // at nothing.
+  closeMenu()
   // Scrolling can move a virtual row out from under a stationary pointer
   // without producing a reliable row leave event. Do not leave its detail card
   // attached to the unrelated row that replaced it under the cursor.
@@ -772,6 +944,7 @@ onMounted(() => {
   if (listEl.value) sizeObserver.observe(listEl.value)
 
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('mousedown', onWindowMouseDown, true)
   // The window can regain focus without a fresh show -- Windows hands focus
   // from the native frame into the web view after the popup appears -- and the
   // search field has to get the caret back each time.
@@ -803,6 +976,8 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('mousedown', onWindowMouseDown, true)
+  window.clearTimeout(savedTimer)
   window.removeEventListener('focus', focusSearch)
   window.clearTimeout(errorTimer)
   window.clearTimeout(detailTimer)
@@ -957,6 +1132,7 @@ onUnmounted(() => {
             :aria-setsize="items.length"
             @mouseenter="onRowEnter(row.index)"
             @mouseleave="onRowLeave(row.index, $event)"
+            @contextmenu.prevent="onRowContextMenu(row.index, $event)"
           >
             <button
               :id="`geda-row-${row.index}`"
@@ -987,6 +1163,32 @@ onUnmounted(() => {
                 <span class="label">{{ label(row.item) }}</span>
               </span>
               <span v-else class="label">{{ label(row.item) }}</span>
+            </button>
+
+            <!-- Save sits left of the pin and takes no room until the row is
+                 pointed at or the button has keyboard focus. File entries
+                 have no save action: they already are files. -->
+            <button
+              v-if="row.item.kind === 'image' || row.item.kind === 'text'"
+              class="save-action"
+              type="button"
+              title="Save as File"
+              aria-haspopup="menu"
+              :aria-label="`Save ${rowDescription(row.item)} as a file`"
+              @mousedown="keepSearchFocus"
+              @keydown.enter.stop.prevent="openSaveMenu(row.index, $event as unknown as MouseEvent)"
+              @click.stop="openSaveMenu(row.index, $event)"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
             </button>
 
             <!-- The accelerator and pin occupy one fixed slot so revealing the
@@ -1038,8 +1240,29 @@ onUnmounted(() => {
 
       <transition name="fade">
         <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+        <div v-else-if="savedNotice" class="saved" role="status">
+          <span class="saved-text">
+            Saved to {{ savedNotice.folder }}
+            <span class="saved-name">{{ savedNotice.name }}</span>
+          </span>
+          <button type="button" @mousedown="keepSearchFocus" @click="revealSaved">{{ revealLabel }}</button>
+        </div>
       </transition>
     </div>
+
+    <RowMenu
+      v-if="menu && menuItem"
+      ref="rowMenu"
+      :key="menu.id + menu.mode + menu.x + ',' + menu.y"
+      :item="menuItem"
+      :x="menu.x"
+      :y="menu.y"
+      :mode="menu.mode"
+      :paste-on-select="pasteOnSelect"
+      @action="onMenuAction"
+      @save="onMenuSave"
+      @close="closeMenu"
+    />
   </div>
 </template>
 
@@ -1408,6 +1631,44 @@ onUnmounted(() => {
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
+.save-action {
+  display: grid;
+  flex: none;
+  width: 0;
+  height: 27px;
+  padding: 0;
+  overflow: hidden;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  opacity: 0;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* Revealing the button narrows the row content by its width. Keeping the
+   space reserved on every row would shorten every label for an action used
+   now and then, so the row gives way only while it is pointed at. */
+.row-shell:hover .save-action,
+.save-action:focus-visible {
+  width: 27px;
+  margin-right: 6px;
+  opacity: 0.82;
+  pointer-events: auto;
+}
+
+.save-action svg {
+  width: 13px;
+  height: 13px;
+}
+
+.save-action:hover,
+.save-action:focus-visible {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
 .label {
   flex: 1;
   min-width: 0;
@@ -1472,6 +1733,51 @@ onUnmounted(() => {
   color: #fff;
   font-size: 12px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.saved {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--fg);
+  font-size: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.saved-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.saved-name {
+  overflow: hidden;
+  color: var(--fg-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved button {
+  flex: none;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: inherit;
+  cursor: default;
 }
 
 .fade-enter-active,

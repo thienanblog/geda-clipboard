@@ -85,14 +85,15 @@ FEATURES
 • Every entry records the app it came from, with its icon, and when you first and last copied it
 • Point at any row for a card with a content preview, metadata, and copy history
 • Pin the entries you use every day, arrange their priority, and keep them safe when clearing routine history
+• Save any image as PNG, JPEG or WebP, and any text as plain text, Markdown or SVG, from the right-click menu, the save button on each row, or ⌥S
 • Export your statistics, and optionally your history, to a backup file and import it on a new Mac
-• Keyboard throughout: ⌘1 to ⌘9 to pick an entry, ⌥P to pin, ⌥⌫ to delete, Esc to dismiss
+• Keyboard throughout: ⌘1 to ⌘9 to pick an entry, ⌥P to pin, ⌥S to save as a file, ⌥⌫ to delete, Esc to dismiss
 • A global shortcut you can rebind to whatever is free on your Mac
 • Launch at login, and no Dock icon unless you ask for one
 
 PRIVATE BY DESIGN
 
-Nothing Geda records ever leaves your Mac on its own. There is no account, no sync, no telemetry, no third-party analytics, and no network connection of any kind. History and bounded usage counters live in the app's own sandboxed folder, and removing the app removes them. A backup is written only when you export one, to the place you choose.
+Nothing Geda records ever leaves your Mac on its own. There is no account, no sync, no telemetry, no third-party analytics, and no network connection of any kind. History and bounded usage counters live in the app's own sandboxed folder, and removing the app removes them. A backup or a saved file is written only when you ask for one, to the place you choose.
 
 Password managers are skipped automatically. They mark what they put on the clipboard as confidential, and Geda honours that convention. You can also name any application whose copies should never be recorded, cap how much history is kept, and clear the lot whenever you like.
 
@@ -173,8 +174,9 @@ a reviewer with VoiceOver on will find out in under a minute.
 publishes the highlighted primary row action through `aria-activedescendant`,
 so selection can be spoken while the caret stays in search. History is an
 explicit list whose rows describe image dimensions and source applications.
-Each row exposes paste/copy and pin/unpin as separate labelled buttons, avoiding
-nested interactive controls.
+Each row exposes paste/copy, save as file and pin/unpin as separate labelled
+buttons, avoiding nested interactive controls. The entry menu opens from the
+keyboard with `Shift+F10` and is driven with the arrow keys.
 
 **The two-minute test before ticking VoiceOver or Voice Control.** Press
 `⌘F5`, open the popup, and check that: the search field announces itself; the
