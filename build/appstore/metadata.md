@@ -123,6 +123,14 @@ For the first submission this field is not shown. From the second version on,
 paste that release's section from `CHANGELOG.md`, rewritten for users rather
 than for the repository.
 
+For version 0.17.0:
+
+```
+• Save any image as PNG, JPEG or WebP, and any text as plain text or Markdown, straight from your history. Text that is SVG markup can also be saved as an SVG image.
+• Right-click an entry, use the save button beside the pin, or press ⌥S.
+• Choose in Preferences › Clipboard whether to pick a location each time or save straight to a folder, with a link to show the file in Finder.
+```
+
 For version 0.16.0:
 
 ```
