@@ -22,6 +22,7 @@ import (
 	"geda-clipboard/internal/hotkeys"
 	"geda-clipboard/internal/imageutil"
 	"geda-clipboard/internal/notify"
+	"geda-clipboard/internal/savefile"
 	"geda-clipboard/internal/settings"
 	"geda-clipboard/internal/statistics"
 	"geda-clipboard/internal/store"
@@ -136,6 +137,10 @@ type App struct {
 	// pendingImport is the backup the user picked in the open panel. Import
 	// accepts only that file, so the frontend can never name an arbitrary path.
 	pendingImport string
+
+	// lastSaved is the file written by the most recent "Save as File". Reveal
+	// accepts only that path, so the frontend can never name an arbitrary one.
+	lastSaved string
 
 	// hotkeyErr holds why the shortcut is not registered. A shortcut is the
 	// only way into a menu bar app for most users, so a failure that only
@@ -757,6 +762,202 @@ func shouldHideOnBlur(visiblePopup, foreground bool) bool {
 }
 
 // ---------------------------------------------------------------------------
+// Frontend API: save as file
+// ---------------------------------------------------------------------------
+
+// SaveResult describes a saved file. Name is empty when the user cancelled
+// the save panel.
+type SaveResult struct {
+	Name string `json:"name"`
+	// Folder is the name of the folder the file went to, for the confirmation.
+	Folder string `json:"folder"`
+}
+
+// SaveOptions lists the formats an entry can be saved as, default first. File
+// entries get none: they already are files.
+func (a *App) SaveOptions(id string) ([]savefile.Option, error) {
+	if a.store == nil {
+		return nil, fmt.Errorf("history unavailable")
+	}
+	item, ok := a.store.Get(id)
+	if !ok {
+		return nil, fmt.Errorf("history entry not found")
+	}
+	switch item.Kind {
+	case store.KindImage:
+		return savefile.ImageOptions(), nil
+	case store.KindText:
+		return savefile.TextOptions(item.Text), nil
+	}
+	return []savefile.Option{}, nil
+}
+
+// SaveAsFile writes an entry out as a file in the given format, or in the
+// entry's default format when format is empty. Depending on the preference it
+// either opens a save panel -- hiding the popup first -- or writes a
+// timestamped file into the chosen folder.
+func (a *App) SaveAsFile(id, format string) (SaveResult, error) {
+	if a.store == nil {
+		return SaveResult{}, fmt.Errorf("history unavailable")
+	}
+	item, ok := a.store.Get(id)
+	if !ok {
+		return SaveResult{}, fmt.Errorf("history entry not found")
+	}
+
+	f := savefile.Format(format)
+	var (
+		data  []byte
+		title string
+		err   error
+	)
+	switch item.Kind {
+	case store.KindImage:
+		if f == "" {
+			f = savefile.ImageOptions()[0].Format
+		}
+		raw, readErr := a.store.ImageBytes(id)
+		if readErr != nil {
+			return SaveResult{}, fmt.Errorf("read image: %w", readErr)
+		}
+		data, err = savefile.EncodeImage(f, raw)
+		title = "Save Image"
+	case store.KindText:
+		if f == "" {
+			f = savefile.TextOptions(item.Text)[0].Format
+		}
+		data, err = savefile.EncodeText(f, item.Text)
+		title = "Save Text"
+	default:
+		err = savefile.ErrUnsupported
+	}
+	if err != nil {
+		return SaveResult{}, err
+	}
+
+	ext := savefile.Extension(f)
+	name := savefile.FileName(time.Now(), ext)
+	cfg := a.settings.Get()
+	if cfg.SaveLocation == settings.SaveToFolder {
+		return a.saveToFolder(cfg, name, data)
+	}
+	return a.saveWithPanel(title, name, ext, data)
+}
+
+// saveToFolder writes into the folder chosen in preferences. The popup stays
+// open so it can confirm the save and offer to reveal the file.
+func (a *App) saveToFolder(cfg settings.Settings, name string, data []byte) (SaveResult, error) {
+	dir, stop, err := clipboard.StartFileAccess(cfg.SaveFolder, cfg.SaveFolderBookmark)
+	if err != nil {
+		return SaveResult{}, fmt.Errorf("the save folder is no longer available; choose it again in Preferences")
+	}
+	defer stop()
+	path, err := savefile.CreateUnique(dir, name, data)
+	if err != nil {
+		return SaveResult{}, fmt.Errorf("save file: %w", err)
+	}
+	a.mu.Lock()
+	a.lastSaved = path
+	a.mu.Unlock()
+	return SaveResult{Name: filepath.Base(path), Folder: filepath.Base(dir)}, nil
+}
+
+// saveWithPanel hides the popup and asks where to save. The panel is a window
+// of its own: the popup would dismiss itself the moment the panel took focus,
+// and a sheet attached to a hidden window never appears.
+func (a *App) saveWithPanel(title, name, ext string, data []byte) (SaveResult, error) {
+	_, epoch, _ := a.closePopup(popupCloseRequested, false)
+
+	path, err := savefile.ChoosePath(title, name, ext)
+	// Showing the panel activated Geda; once the save is done, hand focus back
+	// to the app the user came from -- unless they reopened the popup, clicked
+	// elsewhere or switched apps while a slow write was still running.
+	guard, canRestore := clipboard.CaptureFocusGuard()
+	defer func() {
+		if canRestore && a.canFinishPopupAction(epoch, guard) {
+			clipboard.RestoreFocus()
+		}
+	}()
+	if err == nil && path != "" {
+		err = savefile.WriteChosen(path, data)
+	}
+	if err != nil {
+		// The popup is already gone, so an error returned to it would never be
+		// seen, and a notification may be turned off. A dialog always shows.
+		if _, dialogErr := wruntime.MessageDialog(a.ctx, wruntime.MessageDialogOptions{
+			Type:    wruntime.ErrorDialog,
+			Title:   "Could not save the file",
+			Message: err.Error(),
+		}); dialogErr != nil {
+			log.Println("save error dialog:", dialogErr)
+		}
+		return SaveResult{}, err
+	}
+	if path == "" {
+		return SaveResult{}, nil
+	}
+	a.mu.Lock()
+	a.lastSaved = path
+	a.mu.Unlock()
+	return SaveResult{Name: filepath.Base(path), Folder: filepath.Base(filepath.Dir(path))}, nil
+}
+
+// RevealSavedFile shows the most recently saved file in Finder or Explorer.
+func (a *App) RevealSavedFile() error {
+	a.mu.Lock()
+	path := a.lastSaved
+	a.mu.Unlock()
+	if path == "" {
+		return fmt.Errorf("no file has been saved yet")
+	}
+	// The file manager takes focus, which would dismiss the popup anyway; close
+	// it first so it does not flash while the other app comes forward.
+	a.closePopup(popupCloseRequested, false)
+	// A file in the chosen folder lies outside the sandbox container, so hold
+	// the folder's access while Finder is asked to show it.
+	cfg := a.settings.Get()
+	if cfg.SaveFolder != "" && filepath.Dir(path) == filepath.Clean(cfg.SaveFolder) {
+		if _, stop, err := clipboard.StartFileAccess(cfg.SaveFolder, cfg.SaveFolderBookmark); err == nil {
+			defer stop()
+		}
+	}
+	return savefile.Reveal(path)
+}
+
+// ChooseSaveFolder asks for the folder "Save as File" writes into, remembers
+// access to it and switches saving to that folder. It returns the stored
+// preferences, unchanged when the user cancels.
+func (a *App) ChooseSaveFolder() (settings.Settings, error) {
+	if a.ctx == nil {
+		return a.GetSettings(), fmt.Errorf("folder picker unavailable")
+	}
+	cfg := a.settings.Get()
+	// Wails refuses to open the picker at all when the default directory is
+	// missing, so a deleted or unmounted folder must not block choosing anew.
+	start := cfg.SaveFolder
+	if info, statErr := os.Stat(start); start != "" && (statErr != nil || !info.IsDir()) {
+		start = ""
+	}
+	path, err := wruntime.OpenDirectoryDialog(a.ctx, wruntime.OpenDialogOptions{
+		Title:                "Choose a Folder for Saved Files",
+		DefaultDirectory:     start,
+		CanCreateDirectories: true,
+	})
+	if err != nil || path == "" {
+		return a.GetSettings(), err
+	}
+	bookmark, err := savefile.FolderBookmark(path)
+	if err != nil {
+		return a.GetSettings(), fmt.Errorf("remember access to %s: %w", filepath.Base(path), err)
+	}
+	cfg.SaveFolder = path
+	cfg.SaveFolderBookmark = bookmark
+	cfg.SaveLocation = settings.SaveToFolder
+	saved, err := a.settings.Save(cfg)
+	return frontendSettings(saved), err
+}
+
+// ---------------------------------------------------------------------------
 // Frontend API: backup
 // ---------------------------------------------------------------------------
 
@@ -1274,11 +1475,32 @@ func (a *App) CompleteWelcome(openSettings bool) {
 }
 
 // GetSettings returns the current preferences.
-func (a *App) GetSettings() settings.Settings { return a.settings.Get() }
+func (a *App) GetSettings() settings.Settings { return frontendSettings(a.settings.Get()) }
 
 // SaveSettings validates and persists preferences, returning the stored values.
+// The save folder and its access token are kept from the stored settings:
+// only ChooseSaveFolder may change them, because only a folder the user picked
+// in the panel can be written to from the sandbox.
 func (a *App) SaveSettings(s settings.Settings) (settings.Settings, error) {
-	return a.settings.Save(s)
+	current := a.settings.Get()
+	s.SaveFolder = current.SaveFolder
+	s.SaveFolderBookmark = current.SaveFolderBookmark
+	saved, err := a.settings.Save(s)
+	return frontendSettings(saved), err
+}
+
+// frontendSettings strips values the preferences UI has no use for. The folder
+// bookmark is an opaque sandbox grant; it stays on the Go side.
+func frontendSettings(s settings.Settings) settings.Settings {
+	s.SaveFolderBookmark = ""
+	return s
+}
+
+// ResetSettings restores every preference to its default, including clearing
+// the save folder and the access grant kept for it.
+func (a *App) ResetSettings() (settings.Settings, error) {
+	saved, err := a.settings.Save(settings.Defaults())
+	return frontendSettings(saved), err
 }
 
 // DefaultSettings returns a pristine preference set, for the "reset" action.

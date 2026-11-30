@@ -51,6 +51,15 @@ were working in.
   above the automatically ordered ones, and clear routine history without
   losing pinned content. Pinned clearing remains available as an opt-in.
   Pinned rows carry a light accent background.
+- **Save as File** — right-click an image or text entry, use the save button
+  that appears beside the pin, or press `⌥S` to write it out as a file. Images
+  save as PNG (the stored copy, written unchanged), JPEG or lossless WebP; text
+  saves as `.txt` or `.md`, and text that is SVG markup also as `.svg`. Files
+  are named by the time they are saved, such as `geda-20261130-143205.png`.
+  By default a save panel asks where each file goes; **Preferences › Clipboard
+  › Saving files** can switch to writing straight into a chosen folder, with a
+  confirmation in the popup that links to Finder or Explorer. JPEG uses white
+  behind transparent areas, since the format has no transparency.
 - **Backup and restore** — **Preferences › Privacy › Backup** exports
   statistics and, optionally, history with or without images to a
   `.gedabackup` file, and imports it on another computer. Importing merges:
@@ -219,6 +228,8 @@ The app is a menu bar accessory (`LSUIElement`), so it has no Dock icon.
 | Choose entry 1–9 | `⌘1` … `⌘9` |
 | Copy without pasting | `⌘C` |
 | Pin / unpin | `⌥P` |
+| Save as a file | `⌥S` |
+| Open the entry menu | Right-click, `Shift+F10` |
 | Delete entry | `⌥⌫` |
 | Clear history | `⌥⇧⌘⌫` |
 | Preferences | `⌘,` |
@@ -283,6 +294,8 @@ internal/
   statistics/              Bounded, content-free hourly and daily copy totals
   settings/                Preferences with validation and change callbacks
   notify/                  Native notifications (UNUserNotifications / toast)
+  savefile/                Save as File: format conversion, unique names,
+                           save panel, reveal in Finder / Explorer
   imageutil/               Thumbnail generation
   autostart/               Launch at login
   appdir/                  Per-user paths, atomic writes
@@ -326,6 +339,10 @@ goroutine that races `[NSApp run]`.
   host, but nobody has used it on a Windows desktop. The `INPUT` struct
   SendInput depends on is pinned by compile-time size and
   offset assertions, since getting it wrong fails silently at runtime.
+- **The Windows save dialog is unverified.** Save as File hides the popup and
+  opens the common save dialog without an owner window. Windows may refuse to
+  bring it to the front, leaving it behind the app the user came from; this
+  needs checking on a Windows host.
 - **Multi-monitor popup placement is unverified on Windows.** The popup is
   positioned in global coordinates and the window is moved there directly, so
   it should follow the pointer onto any display; only the macOS path has been

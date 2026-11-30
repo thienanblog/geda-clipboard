@@ -3,6 +3,7 @@ module geda-clipboard
 go 1.25.0
 
 require (
+	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/energye/systray v1.0.3
 	github.com/gen2brain/beeep v0.11.2
 	github.com/wailsapp/wails/v2 v2.12.0

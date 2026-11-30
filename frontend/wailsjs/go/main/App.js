@@ -10,6 +10,10 @@ export function ChooseBackup() {
   return window['go']['main']['App']['ChooseBackup']();
 }
 
+export function ChooseSaveFolder() {
+  return window['go']['main']['App']['ChooseSaveFolder']();
+}
+
 export function ClearAll() {
   return window['go']['main']['App']['ClearAll']();
 }
@@ -150,8 +154,24 @@ export function RequestPastePermission() {
   return window['go']['main']['App']['RequestPastePermission']();
 }
 
+export function ResetSettings() {
+  return window['go']['main']['App']['ResetSettings']();
+}
+
 export function ResetStatistics() {
   return window['go']['main']['App']['ResetStatistics']();
+}
+
+export function RevealSavedFile() {
+  return window['go']['main']['App']['RevealSavedFile']();
+}
+
+export function SaveAsFile(arg1, arg2) {
+  return window['go']['main']['App']['SaveAsFile'](arg1, arg2);
+}
+
+export function SaveOptions(arg1) {
+  return window['go']['main']['App']['SaveOptions'](arg1);
 }
 
 export function SaveSettings(arg1) {

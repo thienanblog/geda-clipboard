@@ -6,7 +6,7 @@ import type { main, settings, store } from '../../wailsjs/go/models'
 import * as App from '../../wailsjs/go/main/App'
 import { BrowserOpenURL, EventsOn } from '../../wailsjs/runtime/runtime'
 import { rowLabel } from '../lib/format'
-import { eventToSpec, formatHotkey } from '../lib/keys'
+import { combo, eventToSpec, formatHotkey, sym } from '../lib/keys'
 import { searchSettings, settingsTabs, type SettingLink, type SettingsTab } from '../lib/settingsSearch'
 import StatisticsView from './StatisticsView.vue'
 
@@ -306,6 +306,22 @@ async function save(): Promise<void> {
   }
 }
 
+/** Picks the folder "Save as File" writes into. The Go side opens the panel,
+ *  keeps access to the folder and switches saving to it. */
+async function chooseSaveFolder(): Promise<void> {
+  try {
+    const stored = await App.ChooseSaveFolder()
+    cfg.value = stored
+    ignoredText.value = (stored.ignoredApps ?? []).join('\n')
+    if (stored.saveFolder) flash('Saved')
+  } catch (err) {
+    flash(String(err))
+  }
+}
+
+const saveShortcut = computed(() => combo(sym.alt, 'S'))
+const revealApp = computed(() => (isMac.value ? 'Finder' : 'Explorer'))
+
 /** Commits a numeric field. Vue's `.number` modifier leaves the raw string in
  *  place when it cannot be parsed, so an emptied field would send "" where Go
  *  expects an int -- which fails to unmarshal and then blocks every later save
@@ -335,8 +351,16 @@ function onIgnoredInput(): void {
 
 async function resetDefaults(): Promise<void> {
   if (!window.confirm('Reset all preferences to their defaults? Clipboard history and pins will be kept.')) return
-  cfg.value = await App.DefaultSettings()
-  await save()
+  // Reset goes through its own call: an ordinary save keeps the save folder,
+  // so the folder and its access grant would otherwise survive a reset.
+  try {
+    const stored = await App.ResetSettings()
+    cfg.value = stored
+    ignoredText.value = (stored.ignoredApps ?? []).join('\n')
+    flash('Saved')
+  } catch (err) {
+    flash(String(err))
+  }
 }
 
 const backupIncludeHistory = ref(false)
@@ -799,6 +823,27 @@ onUnmounted(() => {
             </span>
           </label>
         </section>
+
+        <section data-setting="save-files" :class="{ 'setting-highlight': highlightedSetting === 'save-files' }" tabindex="-1">
+          <h2>Saving files</h2>
+          <div class="field">
+            <label class="field-label" for="save-location">Save as File</label>
+            <select id="save-location" v-model="cfg.saveLocation" class="select" data-search-focus @change="save">
+              <option value="ask">Ask where to save each file</option>
+              <option value="folder" :disabled="!cfg.saveFolder">Save straight to the folder below</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="field-label">Folder</span>
+            <span class="folder-path" :title="cfg.saveFolder">{{ cfg.saveFolder || 'None chosen' }}</span>
+            <button class="btn inline" type="button" @click="chooseSaveFolder">Choose…</button>
+          </div>
+          <p class="hint">
+            Right-click an image or text entry, use its save button, or press {{ saveShortcut }}.
+            Files are named by the time they are saved, such as geda-20261130-143205.png.
+            Saving to a folder shows a confirmation with a link to {{ revealApp }}.
+          </p>
+        </section>
       </template>
 
       <template v-else-if="tab === 'privacy' && cfg">
@@ -1233,6 +1278,19 @@ textarea {
 }
 
 .btn-row .btn {
+  margin-top: 0;
+}
+
+.folder-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn.inline {
   margin-top: 0;
 }
 
