@@ -6,6 +6,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { store } from '../../wailsjs/go/models'
 import * as App from '../../wailsjs/go/main/App'
 import { EventsOn } from '../../wailsjs/runtime/runtime'
+import { APP_NAME } from '../lib/brand'
 import { rowLabel } from '../lib/format'
 import { combo, hasPrimary, isMac, sym } from '../lib/keys'
 import DetailPane from './DetailPane.vue'
@@ -1033,7 +1034,7 @@ onUnmounted(() => {
     <div class="panel">
       <header class="header">
         <div class="header-main">
-          <span class="brand">Geda</span>
+          <span class="brand">{{ APP_NAME }}</span>
           <div class="search">
             <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true">
               <path

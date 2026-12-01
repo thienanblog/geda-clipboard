@@ -8,7 +8,9 @@ import (
 	"github.com/gen2brain/beeep"
 )
 
-const appID = "Geda Clipboard"
+// appID is the name Windows shows on each toast. Keep it in step with
+// appName in the root package, which this package cannot import.
+const appID = "Copy That"
 
 func requestPermission() {
 	// Windows toasts need no per-app permission grant.

@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import type { main } from '../../wailsjs/go/models'
 import * as App from '../../wailsjs/go/main/App'
 import { EventsOn } from '../../wailsjs/runtime/runtime'
+import { APP_NAME } from '../lib/brand'
 import { formatHotkey } from '../lib/keys'
 
 const props = defineProps<{
@@ -71,20 +72,20 @@ onUnmounted(() => disposeShown?.())
           <path d="M13 5.5V4h6v1.5" />
         </svg>
       </div>
-      <p class="eyebrow">Geda Clipboard</p>
-      <h1 id="welcome-title">Geda is ready</h1>
+      <p class="eyebrow">{{ APP_NAME }}</p>
+      <h1 id="welcome-title">{{ APP_NAME }} is ready</h1>
       <p class="lede">
-        Geda stays in your {{ iconHome }}, quietly saving what you copy without keeping a
+        {{ APP_NAME }} stays in your {{ iconHome }}, quietly saving what you copy without keeping a
         window in the way.
       </p>
     </section>
 
-    <section class="how" aria-label="How to open Geda">
+    <section class="how" :aria-label="`How to open ${APP_NAME}`">
       <div class="how-item">
         <span class="step">1</span>
         <span class="how-copy">
           <strong>Look for the clipboard icon</strong>
-          <small>It lives in the {{ iconHome }} whenever Geda is running.</small>
+          <small>It lives in the {{ iconHome }} whenever {{ APP_NAME }} is running.</small>
         </span>
       </div>
       <div class="how-item">
@@ -98,7 +99,7 @@ onUnmounted(() => disposeShown?.())
     </section>
 
     <p v-if="isMac" class="manager-note">
-      Using Bartender, Ice, or another menu bar manager? You may need to unhide Geda there.
+      Using Bartender, Ice, or another menu bar manager? You may need to unhide {{ APP_NAME }} there.
     </p>
 
     <div class="actions">
@@ -106,7 +107,7 @@ onUnmounted(() => disposeShown?.())
         Open Preferences
       </button>
       <button ref="primary" class="primary" type="button" :disabled="busy" @click="complete(false)">
-        Start using Geda
+        Start using {{ APP_NAME }}
       </button>
     </div>
   </main>

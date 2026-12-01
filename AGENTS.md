@@ -3,8 +3,9 @@
 ## Scope and project context
 
 - These instructions apply to the entire repository.
-- Geda Clipboard is a menu bar/system tray clipboard manager for macOS and
-  Windows, built with Go 1.25, Wails v2, Vue 3, and TypeScript.
+- Copy That (formerly Geda Clipboard) is a menu bar/system tray clipboard
+  manager for macOS and Windows, built with Go 1.25, Wails v2, Vue 3, and
+  TypeScript.
 - macOS is the primary development and manually tested platform. Windows builds
   and runs tests in CI, but desktop behavior is not manually verified; state
   that limitation when changing Windows-specific behavior.
@@ -62,6 +63,14 @@
 
 ## Repository invariants
 
+- The user-visible name is `appName` in `brand.go`, `APP_NAME` in
+  `frontend/src/lib/brand.ts`, `appID` in `internal/notify/notify_windows.go`,
+  and `name` plus `info.productName` in `wails.json`; keep them identical.
+  Stable identifiers keep the former spelling and must not be renamed: the
+  bundle ID `com.geda.clipboard`, the `geda-clipboard` data folder, the appcast
+  URL, release archive names, the Homebrew cask token, the backup `Format` and
+  `.gedabackup` extension, the Windows Run-key value, and `outputfilename`
+  (the executable and the Windows launch-at-login path).
 - The version exists in `main.go` as `appVersion` and in `wails.json` as
   `info.productVersion`. Update both with the same bare semantic version, without
   a leading `v`; `version_test.go` and the release workflow enforce this.

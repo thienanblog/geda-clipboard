@@ -21,7 +21,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-app="build/bin/Geda Clipboard.app"
+app="build/bin/Copy That.app"
 version="$(jq -r .info.productVersion wails.json)"
 build_number="${BUILD_NUMBER:?set BUILD_NUMBER higher than every previously uploaded CFBundleVersion}"
 app_identity="${APP_IDENTITY:?set APP_IDENTITY}"
@@ -139,7 +139,7 @@ echo "==> Stripping extended attributes"
 #
 #   Invalid package contents. The package contains one or more files with the
 #   com.apple.quarantine extended file attribute, such as
-#   "com.geda.clipboard.pkg/Payload/Geda Clipboard.app/Contents/
+#   "com.geda.clipboard.pkg/Payload/Copy That.app/Contents/
 #   embedded.provisionprofile". (91109)
 #
 # Nothing before the upload notices: the bundle launches, codesign --verify

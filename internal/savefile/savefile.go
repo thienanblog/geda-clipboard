@@ -194,11 +194,16 @@ func EncodeText(f Format, text string) ([]byte, error) {
 	}
 }
 
+// FileNamePrefix starts every saved file name. SAVED_FILE_PREFIX in
+// frontend/src/lib/brand.ts previews the same name before the save, and a
+// root-package test keeps the two equal.
+const FileNamePrefix = "copy-that-"
+
 // FileName returns the default name for a file saved at t, such as
-// "geda-20261130-143205.png". The timestamp keeps names unique across saves
+// "copy-that-20261130-143205.png". The timestamp keeps names unique across saves
 // and sorts them chronologically in a folder listing.
 func FileName(t time.Time, ext string) string {
-	return "geda-" + t.Format("20060102-150405") + "." + ext
+	return FileNamePrefix + t.Format("20060102-150405") + "." + ext
 }
 
 // maxSuffix bounds the search for a free name. Reaching it means something

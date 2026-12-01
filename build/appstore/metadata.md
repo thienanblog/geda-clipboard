@@ -8,7 +8,7 @@ the text that ships and the build that ships move together. Character counts
 below are Apple's limits; `scripts/asc/` enforces the version rules, and
 `go test ./...` enforces the bundle keys.
 
-App name: **Geda Clipboard** · Bundle ID: `com.geda.clipboard` · Team: `88BTYX26S4`
+App name: **Copy That** (formerly Geda Clipboard) · Bundle ID: `com.geda.clipboard` · Team: `88BTYX26S4`
 
 ---
 
@@ -16,8 +16,8 @@ App name: **Geda Clipboard** · Bundle ID: `com.geda.clipboard` · Team: `88BTYX
 
 | Field | Value |
 | --- | --- |
-| Name (≤30) | `Geda Clipboard` |
-| Subtitle (≤30) | `Menu bar clipboard history` |
+| Name (≤30) | `Copy That: Clipboard History` |
+| Subtitle (≤30) | `Paste manager for the menu bar` |
 | Bundle ID | `com.geda.clipboard` |
 | SKU | `geda-clipboard-mac` |
 | Primary category | Productivity |
@@ -25,6 +25,12 @@ App name: **Geda Clipboard** · Bundle ID: `com.geda.clipboard` · Team: `88BTYX
 | Primary language | English (U.S.) |
 | Content rights | Does not contain, show, or access third-party content |
 | Age rating | 4+ (every question in the questionnaire answered *None*) |
+
+The name and subtitle share no words, and neither repeats a keyword below:
+Apple indexes all three, so a repeated word only wastes characters. The bundle
+name on the device is `Copy That`, close enough to the store name for review.
+The bundle ID, SKU and the `geda` keyword keep the former name findable and the
+existing App Store record intact.
 
 `LSApplicationCategoryType` in the bundle is `public.app-category.productivity`
 and has to agree with the primary category above. A test in the root package
@@ -65,7 +71,7 @@ Everything you copy, one shortcut away. Search it, preview it, and put it back o
 ## 5. Description (≤4000)
 
 ```
-Geda Clipboard keeps a searchable history of everything you copy, and puts it one keystroke away.
+Copy That keeps a searchable history of everything you copy, and puts it one keystroke away.
 
 Press ⇧⌘V and the popup opens right where your pointer is, on whichever display it happens to be on. Type to narrow the list and press Return: the entry is on your clipboard and you are back in the app you were working in, one ⌘V from having it there.
 
@@ -93,19 +99,19 @@ FEATURES
 
 PRIVATE BY DESIGN
 
-Nothing Geda records ever leaves your Mac on its own. There is no account, no sync, no telemetry, no third-party analytics, and no network connection of any kind. History and bounded usage counters live in the app's own sandboxed folder, and removing the app removes them. A backup or a saved file is written only when you ask for one, to the place you choose.
+Nothing Copy That records ever leaves your Mac on its own. There is no account, no sync, no telemetry, no third-party analytics, and no network connection of any kind. History and bounded usage counters live in the app's own sandboxed folder, and removing the app removes them. A backup or a saved file is written only when you ask for one, to the place you choose.
 
-Password managers are skipped automatically. They mark what they put on the clipboard as confidential, and Geda honours that convention. You can also name any application whose copies should never be recorded, cap how much history is kept, and clear the lot whenever you like.
+Password managers are skipped automatically. They mark what they put on the clipboard as confidential, and Copy That honours that convention. You can also name any application whose copies should never be recorded, cap how much history is kept, and clear the lot whenever you like.
 
 PERMISSIONS
 
-One, and it is optional: Notifications, so the copy and reuse alerts can reach you. Decline it and everything else still works; the alerts are simply not shown. Geda asks for nothing else. It does not use Accessibility, it reads no other application, and the keyboard shortcut that opens the popup needs no permission at all, so it works from first launch.
+One, and it is optional: Notifications, so the copy and reuse alerts can reach you. Decline it and everything else still works; the alerts are simply not shown. Copy That asks for nothing else. It does not use Accessibility, it reads no other application, and the keyboard shortcut that opens the popup needs no permission at all, so it works from first launch.
 
 REQUIREMENTS
 
 macOS 13 Ventura or later, on Apple silicon or Intel.
 
-Geda Clipboard is free, with no in-app purchases and no advertising. It is open source, and the code behind every claim above can be read at github.com/thienanblog/geda-clipboard.
+Copy That is free, with no in-app purchases and no advertising. It is open source, and the code behind every claim above can be read at github.com/thienanblog/geda-clipboard.
 ```
 
 ## 6. Keywords (≤100 characters including commas)
@@ -114,7 +120,7 @@ Commas with no spaces after them: the spaces count against the limit. Do not
 repeat the app name or the category name; Apple already indexes both.
 
 ```
-clipboard,copy,paste,history,pasteboard,snippet,menubar,shortcut,manager,clip,image,text
+geda,pasteboard,snippet,menubar,shortcut,clip,clips,image,text,recent,buffer,stack,saver,organizer
 ```
 
 ## 7. What's New in This Version (≤4000)
@@ -126,6 +132,7 @@ than for the repository.
 For version 0.17.0:
 
 ```
+• Geda Clipboard is now called Copy That. Your history, pinned entries and settings carry over unchanged.
 • Save any image as PNG, JPEG or WebP, and any text as plain text or Markdown, straight from your history. Text that is SVG markup can also be saved as an SVG image.
 • Right-click an entry, use the save button beside the pin, or press ⌥S.
 • Choose in Preferences › Clipboard whether to pick a location each time or save straight to a folder, with a link to show the file in Finder.
@@ -239,7 +246,7 @@ The app icon is taken from the bundle's `iconfile.icns`, built from
 Notes for the reviewer:
 
 ```
-Geda Clipboard is a menu bar utility with no Dock icon. Its first launch opens a short Welcome window that identifies the menu bar icon and the Shift-Command-V shortcut. After the introduction, it starts quietly with its icon in the menu bar at the top right of the screen. Click that icon, press Shift-Command-V, or open the app again while it is already running to show the popup.
+Copy That is a menu bar utility with no Dock icon. Its first launch opens a short Welcome window that identifies the menu bar icon and the Shift-Command-V shortcut. After the introduction, it starts quietly with its icon in the menu bar at the top right of the screen. Click that icon, press Shift-Command-V, or open the app again while it is already running to show the popup.
 
 Copy some text in any app first so the history has something in it.
 

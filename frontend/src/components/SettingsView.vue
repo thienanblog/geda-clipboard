@@ -5,6 +5,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import type { main, settings, store } from '../../wailsjs/go/models'
 import * as App from '../../wailsjs/go/main/App'
 import { BrowserOpenURL, EventsOn } from '../../wailsjs/runtime/runtime'
+import { APP_NAME, SAVED_FILE_PREFIX } from '../lib/brand'
 import { rowLabel } from '../lib/format'
 import { combo, eventToSpec, formatHotkey, sym } from '../lib/keys'
 import { searchSettings, settingsTabs, type SettingLink, type SettingsTab } from '../lib/settingsSearch'
@@ -84,7 +85,7 @@ const notifyBlocked = computed(
 
 const notifyMessage = computed(() =>
   notifyStatus.value === 'denied'
-    ? 'Notifications are turned off for Geda Clipboard, so copy and paste alerts will not appear.'
+    ? `Notifications are turned off for ${APP_NAME}, so copy and paste alerts will not appear.`
     : 'Notification permission has not been granted yet, so copy and paste alerts may not appear.',
 )
 
@@ -264,7 +265,7 @@ async function refreshPermissions(): Promise<void> {
 async function openPasteSettings(): Promise<void> {
   try {
     await App.OpenPastePermissionSettings()
-    flash('Add Geda Clipboard to the Accessibility list, then return here')
+    flash(`Add ${APP_NAME} to the Accessibility list, then return here`)
   } catch (err) {
     flash(String(err))
   }
@@ -273,7 +274,7 @@ async function openPasteSettings(): Promise<void> {
 async function fixNotifications(): Promise<void> {
   notifyStatus.value = await App.RequestNotificationPermission()
   if (notifyStatus.value === 'denied') {
-    flash('Enable Geda Clipboard in System Settings › Notifications')
+    flash(`Enable ${APP_NAME} in System Settings › Notifications`)
   }
 }
 
@@ -637,7 +638,7 @@ onUnmounted(() => {
           </label>
           <label data-setting="dock" :class="{ 'setting-highlight': highlightedSetting === 'dock' }" v-if="isMac" class="check">
             <input v-model="cfg.showDockIcon" type="checkbox" @change="save" />
-            <span>Show icon in the Dock<em>Off keeps Geda in the menu bar.</em></span>
+            <span>Show icon in the Dock<em>Off keeps {{ APP_NAME }} in the menu bar.</em></span>
           </label>
         </section>
 
@@ -840,7 +841,7 @@ onUnmounted(() => {
           </div>
           <p class="hint">
             Right-click an image or text entry, use its save button, or press {{ saveShortcut }}.
-            Files are named by the time they are saved, such as geda-20261130-143205.png.
+            Files are named by the time they are saved, such as {{ SAVED_FILE_PREFIX }}20261130-143205.png.
             Saving to a folder shows a confirmation with a link to {{ revealApp }}.
           </p>
         </section>
@@ -919,7 +920,7 @@ onUnmounted(() => {
 
       <template v-else-if="tab === 'about'">
         <div data-setting="about" :class="{ 'setting-highlight': highlightedSetting === 'about' }" tabindex="-1" class="about">
-          <h1>Geda Clipboard</h1>
+          <h1>{{ APP_NAME }}</h1>
           <p class="version">Version {{ env?.version ?? '—' }}</p>
           <div v-if="canUpdate" data-setting="updates" :class="{ 'setting-highlight': highlightedSetting === 'updates' }" class="btn-row about-actions">
             <button class="btn" type="button" @click="App.CheckForUpdates()">Check for Updates…</button>

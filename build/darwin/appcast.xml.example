@@ -18,9 +18,9 @@
 -->
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
-    <title>Geda Clipboard</title>
+    <title>Copy That</title>
     <link>https://thienanblog.github.io/geda-clipboard/appcast.xml</link>
-    <description>Updates for Geda Clipboard</description>
+    <description>Updates for Copy That</description>
     <language>en</language>
 
     <item>

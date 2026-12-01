@@ -22,7 +22,7 @@ func main() {
 	app := NewApp(trayIcon)
 
 	err := wails.Run(&options.App{
-		Title: "Geda Clipboard",
+		Title: appName,
 		// The window spans the list panel, the transparent preview gutter and
 		// the margins the panel's shadow falls into.
 		Width:  app.PopupWidth() + app.PopupGutter() + 2*shadowSide,
