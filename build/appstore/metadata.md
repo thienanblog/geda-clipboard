@@ -24,7 +24,7 @@ App name: **Copy That** (formerly Geda Clipboard) · Bundle ID: `com.geda.clipbo
 | Secondary category | Utilities |
 | Primary language | English (U.S.) |
 | Content rights | Does not contain, show, or access third-party content |
-| Age rating | 4+ (every question in the questionnaire answered *None*) |
+| Age rating | 4+ (every question in the questionnaire answered *None* or *No*, including Shared Location and Dating and Relationships) |
 
 The name and subtitle share no words, and neither repeats a keyword below:
 Apple indexes all three, so a repeated word only wastes characters. The bundle
@@ -174,6 +174,10 @@ Claim only what the app actually does. Apple does not reject an app for
 supporting few of these; it does reject one for claiming support it lacks, and
 a reviewer with VoiceOver on will find out in under a minute.
 
+Published for Mac on 1 December 2026 with Dark Interface and Reduced Motion
+only. A published label cannot be unpublished, so add a feature only after it
+has passed the test below.
+
 | Feature | Declare | Why |
 | --- | --- | --- |
 | Reduced Motion | **Yes** | `prefers-reduced-motion: reduce` collapses every transition in the app, declared globally in `style.css` so it reaches the scoped component styles too. Deterministic from the stylesheet; no runtime testing needed to be sure of it. |
@@ -207,10 +211,16 @@ support it lacks.
 | Field | Value |
 | --- | --- |
 | Price | Free (Price Tier 0) |
-| Availability | All territories |
+| Availability | All territories except China mainland |
 | Pre-orders | No |
 | Distribution | Public on the Mac App Store |
 | Educational discount | Not applicable to free apps |
+
+China mainland was removed on 1 December 2026. Distribution there requires a
+Security Assessment report and an AI-generated content declaration filed with
+Chinese regulators (deadline 31 January 2027 for existing apps). The app is
+free and earns nothing there, so the filing cost is not justified. Re-adding the
+territory means completing App Compliance first.
 
 ## 11. Screenshots
 
