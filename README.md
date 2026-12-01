@@ -1,9 +1,10 @@
-# Geda Clipboard
+# Copy That
 
 [![CI](https://github.com/thienanblog/geda-clipboard/actions/workflows/ci.yml/badge.svg)](https://github.com/thienanblog/geda-clipboard/actions/workflows/ci.yml)
 
 A menu bar / system tray clipboard manager for macOS and Windows, built with Go
-and [Wails v2](https://wails.io).
+and [Wails v2](https://wails.io). It was called Geda Clipboard before 0.17.0; the
+repository, the Homebrew cask and the data folder keep that name.
 
 It keeps a searchable history of what you copy, **posts a notification each time
 you copy or paste**, and pastes any earlier entry straight back into the app you
@@ -118,7 +119,7 @@ for it: `brew upgrade --cask --greedy geda-clipboard`.
 Otherwise, every [release](https://github.com/thienanblog/geda-clipboard/releases)
 has a macOS bundle and Windows executables attached.
 
-- **macOS** — unzip, move `Geda Clipboard.app` to `/Applications`, and open it.
+- **macOS** — unzip, move `Copy That.app` to `/Applications`, and open it.
   The build is signed with a Developer ID certificate and notarized by Apple,
   so Gatekeeper lets it through with no extra step. It checks for its own
   updates through [Sparkle](https://sparkle-project.org).
@@ -128,7 +129,7 @@ has a macOS bundle and Windows executables attached.
   **More info › Run anyway**.
 
 The first launch opens a short Welcome window that points out the menu bar or
-notification-area icon and the global shortcut. After that, Geda starts quietly
+notification-area icon and the global shortcut. After that, Copy That starts quietly
 in the background. If it is already running, opening the app again shows the
 clipboard popup.
 
@@ -157,7 +158,7 @@ wails build
 The bundle is written to `build/bin/`. On macOS:
 
 ```bash
-open "build/bin/Geda Clipboard.app"
+open "build/bin/Copy That.app"
 ```
 
 For development, with hot reload and a browser-accessible UI at
@@ -189,7 +190,7 @@ you in **Preferences** when either is missing.
 
 | Feature | Permission | Where |
 | --- | --- | --- |
-| Notifications on copy/paste | Notifications | System Settings › Notifications › Geda Clipboard |
+| Notifications on copy/paste | Notifications | System Settings › Notifications › Copy That |
 | Pasting automatically (direct download only) | Accessibility | System Settings › Privacy & Security › Accessibility |
 
 Without Accessibility the app still copies the entry to the clipboard — you just
@@ -216,7 +217,7 @@ it re-checks the permission whenever the window comes back to the front.
 The app is a menu bar accessory (`LSUIElement`), so it has no Dock icon.
 
 > **Note:** if you use Bartender or a similar menu bar manager, a newly added
-> icon is usually hidden by default — unhide "Geda Clipboard" there to see it.
+> icon is usually hidden by default — unhide "Copy That" there to see it.
 
 ## Keyboard shortcuts
 

@@ -75,6 +75,7 @@ cask "geda-clipboard" do
   sha256 "$sha256"
 
   url "https://github.com/$slug/releases/download/v#{version}/geda-clipboard-#{version}-macos-universal.zip"
+  name "Copy That"
   name "Geda Clipboard"
   desc "Menu bar clipboard manager with copy and paste notifications"
   homepage "https://github.com/$slug"
@@ -95,7 +96,10 @@ cask "geda-clipboard" do
   # that used to be needed to say so.
   depends_on macos: :ventura
 
-  app "Geda Clipboard.app"
+  # The token stays geda-clipboard so existing installs keep upgrading; only
+  # the bundle was renamed. Sparkle updates an install in place, so a copy
+  # that updated itself can still carry the old file name.
+  app "Copy That.app"
 
   # It has no window and no Dock tile, so a running copy would otherwise sit
   # there holding the old bundle open while the new one is written underneath.

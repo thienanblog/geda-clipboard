@@ -7,6 +7,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { savefile, store } from '../../wailsjs/go/models'
 import * as App from '../../wailsjs/go/main/App'
+import { SAVED_FILE_PREFIX } from '../lib/brand'
 import { combo, sym } from '../lib/keys'
 
 export type RowAction = 'use' | 'copy' | 'pin' | 'delete'
@@ -83,7 +84,7 @@ const previewName = computed(() => {
   const pad = (n: number) => String(n).padStart(2, '0')
   const d = openedAt
   const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
-  return `geda-${stamp}.${option.extension}`
+  return `${SAVED_FILE_PREFIX}${stamp}.${option.extension}`
 })
 
 function optionLabel(option: savefile.Option): string {

@@ -29,7 +29,7 @@ func TestWindowsTrayDispatchesMouseClicks(t *testing.T) {
 		left:  make(chan struct{}, 1),
 		right: make(chan struct{}, 1),
 	}
-	if err := Start(recorder, nil, "Geda Clipboard test"); err != nil {
+	if err := Start(recorder, nil, "Copy That test"); err != nil {
 		t.Fatalf("Start: %v", err)
 	}
 	t.Cleanup(Stop)

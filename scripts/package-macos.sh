@@ -22,7 +22,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-app="build/bin/Geda Clipboard.app"
+app="build/bin/Copy That.app"
 framework_src="build/darwin/Frameworks/Sparkle.framework"
 identity="${SIGN_IDENTITY:-}"
 

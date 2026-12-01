@@ -136,7 +136,7 @@ func TestEncodeText(t *testing.T) {
 
 func TestFileName(t *testing.T) {
 	at := time.Date(2026, 11, 30, 14, 32, 5, 0, time.Local)
-	if got := FileName(at, Extension(JPEG)); got != "geda-20261130-143205.jpg" {
+	if got := FileName(at, Extension(JPEG)); got != "copy-that-20261130-143205.jpg" {
 		t.Fatalf("FileName = %q", got)
 	}
 }

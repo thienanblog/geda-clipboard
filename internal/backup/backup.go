@@ -1,4 +1,6 @@
-// Package backup writes and restores user-initiated Geda Clipboard backups.
+// Package backup writes and restores user-initiated Copy That backups.
+// Format and Extension keep the old geda spelling so backups written before
+// the app was renamed still import.
 //
 // A backup is an ordinary ZIP archive with a .gedabackup extension. It is not
 // encrypted: shipping our own cryptography would change the app's export
@@ -58,8 +60,8 @@ const (
 // address a path outside the staging directory.
 var imageName = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}\.png$`)
 
-// ErrNotBackup reports a file that is not a Geda Clipboard backup at all.
-var ErrNotBackup = errors.New("this file is not a Geda Clipboard backup")
+// ErrNotBackup reports a file that is not a Copy That backup at all.
+var ErrNotBackup = errors.New("this file is not a Copy That backup")
 
 // Options chooses what an export contains.
 type Options struct {
@@ -364,7 +366,7 @@ func indexArchive(zr *zip.Reader) (map[string]*zip.File, Manifest, error) {
 		return nil, Manifest{}, ErrNotBackup
 	}
 	if manifest.Version > Version || manifest.Version < 1 {
-		return nil, Manifest{}, fmt.Errorf("this backup was made by a newer version of Geda Clipboard")
+		return nil, Manifest{}, fmt.Errorf("this backup was made by a newer version of Copy That")
 	}
 	return entries, manifest, nil
 }

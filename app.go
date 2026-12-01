@@ -211,7 +211,7 @@ func (a *App) OnStartup(ctx context.Context) {
 
 	cfg := a.settings.Get()
 
-	if err := tray.Start(a, a.trayIcon, "Geda Clipboard"); err != nil {
+	if err := tray.Start(a, a.trayIcon, appName); err != nil {
 		log.Println("tray:", err)
 	}
 
@@ -869,7 +869,7 @@ func (a *App) saveWithPanel(title, name, ext string, data []byte) (SaveResult, e
 	_, epoch, _ := a.closePopup(popupCloseRequested, false)
 
 	path, err := savefile.ChoosePath(title, name, ext)
-	// Showing the panel activated Geda; once the save is done, hand focus back
+	// Showing the panel activated the app; once the save is done, hand focus back
 	// to the app the user came from -- unless they reopened the popup, clicked
 	// elsewhere or switched apps while a slow write was still running.
 	guard, canRestore := clipboard.CaptureFocusGuard()
@@ -962,7 +962,7 @@ func (a *App) ChooseSaveFolder() (settings.Settings, error) {
 // ---------------------------------------------------------------------------
 
 var backupFilters = []wruntime.FileFilter{{
-	DisplayName: "Geda Clipboard Backup (*." + backup.Extension + ")",
+	DisplayName: appName + " Backup (*." + backup.Extension + ")",
 	Pattern:     "*." + backup.Extension,
 }}
 
@@ -978,7 +978,7 @@ func (a *App) ExportBackup(opts backup.Options) (string, error) {
 	if a.ctx == nil || a.stats == nil || a.store == nil {
 		return "", fmt.Errorf("backup unavailable")
 	}
-	name := "Geda Clipboard Backup " + time.Now().Format("2006-01-02") + "." + backup.Extension
+	name := appName + " Backup " + time.Now().Format("2006-01-02") + "." + backup.Extension
 	path, err := wruntime.SaveFileDialog(a.ctx, wruntime.SaveDialogOptions{
 		Title:                "Export Backup",
 		DefaultFilename:      name,
@@ -1589,7 +1589,7 @@ func (a *App) RequestNotificationPermission() string {
 // copy/paste alerts will actually reach them.
 func (a *App) SendTestNotification() error {
 	return notify.Send(notify.Notification{
-		Title:    "Geda Clipboard",
+		Title:    appName,
 		Subtitle: "Notifications are working",
 		Body:     "You will see an alert like this each time you copy or paste.",
 	})

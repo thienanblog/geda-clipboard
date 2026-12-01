@@ -177,7 +177,7 @@ jobs:
         run: |
           umask 077
 
-          app="build/bin/Geda Clipboard.app"
+          app="build/bin/Copy That.app"
           key="$RUNNER_TEMP/AuthKey.p8"
           printf '%s' "$API_KEY" | base64 --decode > "$key"
 
@@ -222,7 +222,7 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           ditto -c -k --keepParent \
-            "build/bin/Geda Clipboard.app" \
+            "build/bin/Copy That.app" \
             "geda-clipboard-$VERSION-${{ matrix.suffix }}.zip"
 
       - name: Archive the executable
@@ -290,27 +290,27 @@ jobs:
           brew install --cask thienanblog/tap/geda-clipboard
           ```
 
-          Or unzip, move `Geda Clipboard.app` to `/Applications`, and open it.
+          Or unzip, move `Copy That.app` to `/Applications`, and open it.
           The build is signed and notarized, so Gatekeeper lets it through
-          without any extra step. A Welcome window points out Geda's menu bar
+          without any extra step. A Welcome window points out the menu bar
           icon and shortcut the first time it opens.
 
-          To paste an earlier entry back into the app you came from, Geda needs
+          To paste an earlier entry back into the app you came from, Copy That needs
           Accessibility permission — it asks the first time, and everything
           else works whether you grant it or not.
           EOF
           else
           cat >> notes.md <<'EOF'
 
-          **macOS** — unzip, move `Geda Clipboard.app` to `/Applications`, then:
+          **macOS** — unzip, move `Copy That.app` to `/Applications`, then:
 
           ```bash
-          xattr -dr com.apple.quarantine "/Applications/Geda Clipboard.app"
+          xattr -dr com.apple.quarantine "/Applications/Copy That.app"
           ```
 
           Without this, Gatekeeper reports the app as damaged, which is what an
           unsigned download looks like to it. A Welcome window points out
-          Geda's menu bar icon and shortcut the first time it opens.
+          the menu bar icon and shortcut the first time it opens.
           EOF
           fi
 
@@ -332,8 +332,8 @@ jobs:
             flags="--prerelease"
           fi
 
-          # The title is the tag and nothing else: "v0.4.1", not "Geda
-          # Clipboard v0.4.1". The release already sits under the project's
+          # The title is the tag and nothing else: "v0.4.1", not "Copy
+          # That v0.4.1". The release already sits under the project's
           # name, so repeating it only makes the list harder to scan.
           gh release create "$GITHUB_REF_NAME" dist/*.zip \
             --title "v$VERSION" \
