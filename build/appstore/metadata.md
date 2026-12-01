@@ -176,7 +176,7 @@ a reviewer with VoiceOver on will find out in under a minute.
 
 Published for Mac on 1 December 2026 with Dark Interface and Reduced Motion
 only. A published label cannot be unpublished, so add a feature only after it
-has passed the test below.
+meets the condition its row in the table below sets.
 
 | Feature | Declare | Why |
 | --- | --- | --- |
