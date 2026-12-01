@@ -9,6 +9,19 @@ changes and the patch version for fixes.
 
 ## [Unreleased]
 
+### Added
+
+- Save an image or text entry as a file from its right-click menu, from a save
+  button that appears beside the pin when pointing at a row, or with `⌥S`.
+  Images save as PNG, JPEG or lossless WebP; PNG is the stored copy written
+  unchanged. Text saves as plain text or Markdown, and text that is SVG markup
+  also as SVG. File names carry the save time, such as
+  `copy-that-20261130-143205.png`. Saving straight into a folder never
+  replaces an existing file; the save panel asks before replacing one.
+- Preferences › Clipboard › Saving files chooses between a save panel for every
+  file and saving straight into a chosen folder. Saving to a folder shows a
+  confirmation in the popup with a link to Finder or Explorer.
+
 ### Changed
 
 - The app is now called Copy That. The menu bar, notifications, dialogs and
@@ -18,19 +31,6 @@ changes and the patch version for fixes.
   that updates itself through Sparkle may keep its old file name in
   `/Applications` until it is reinstalled. The Windows executable is still
   `Geda Clipboard.exe`, so a launch-at-login entry keeps pointing at it.
-
-### Added
-
-- Save an image or text entry as a file from its right-click menu, from a save
-  button that appears beside the pin when pointing at a row, or with `⌥S`.
-  Images save as PNG, JPEG or lossless WebP; PNG is the stored copy written
-  unchanged. Text saves as plain text or Markdown, and text that is SVG markup
-  also as SVG. File names carry the save time, such as
-  `copy-that-20261130-143205.png`. Saving straight into a folder never replaces an
-  existing file; the save panel asks before replacing one.
-- Preferences › Clipboard › Saving files chooses between a save panel for every
-  file and saving straight into a chosen folder. Saving to a folder shows a
-  confirmation in the popup with a link to Finder or Explorer.
 
 ## [0.16.0] - 2026-11-15
 
