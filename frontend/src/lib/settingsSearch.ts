@@ -1,5 +1,3 @@
-import { APP_NAME } from './brand'
-
 export type SettingsTab = 'general' | 'clipboard' | 'pinned' | 'privacy' | 'statistics' | 'about'
 
 export const settingsTabs: Array<{ value: SettingsTab; label: string }> = [
@@ -27,8 +25,8 @@ export const settingLinks: SettingLink[] = [
   { id: 'notification-preview', tab: 'general', label: 'Show content in notifications', description: 'Hide text, file names and image details while keeping alerts and app names.', keywords: 'privacy notifications preview sensitive hidden noi dung thong bao rieng tu' },
   { id: 'notification-test', tab: 'general', label: 'Notification permission and test', description: 'Check permissions or send a test notification.', keywords: 'notifications blocked allow permission thong bao quyen' },
   { id: 'hotkey', tab: 'general', label: 'Global shortcut', description: 'Change the key combination that opens the popup.', keywords: 'shortcut keyboard hotkey toggle phim tat' },
-  { id: 'launch', tab: 'general', label: 'Launch at login', description: `Start ${APP_NAME} automatically when you sign in.`, keywords: 'application startup boot khoi dong' },
-  { id: 'dock', tab: 'general', label: 'Show icon in the Dock', description: `Keep ${APP_NAME} visible in the macOS Dock.`, keywords: 'application icon bieu tuong', requires: 'mac' },
+  { id: 'launch', tab: 'general', label: 'Launch at login', description: 'Start the app automatically when you sign in.', keywords: 'application startup boot khoi dong' },
+  { id: 'dock', tab: 'general', label: 'Show icon in the Dock', description: 'Keep the app visible in the macOS Dock.', keywords: 'application icon bieu tuong', requires: 'mac' },
   { id: 'hover', tab: 'general', label: 'Show details on hover', description: 'Show a detail card when pointing at an entry.', keywords: 'window appearance preview mouse chuot xem truoc' },
   { id: 'placement', tab: 'general', label: 'Popup position', description: 'Open at the pointer or the menu bar / tray icon.', keywords: 'window appearance location placement vi tri cua so' },
   { id: 'size', tab: 'general', label: 'Popup size', description: 'Adjust the width and height of the history window.', keywords: 'window appearance dimensions pixels kich thuoc rong cao' },
@@ -39,7 +37,7 @@ export const settingLinks: SettingLink[] = [
   { id: 'capture-files', tab: 'clipboard', label: 'Record files and folders', description: 'Save references to copied files. Existing history is kept.', keywords: 'behaviour capture files folders finder explorer tep thu muc' },
   { id: 'move-top', tab: 'clipboard', label: 'Move chosen entries to the top', description: 'Control history order after copying or pasting a saved entry.', keywords: 'history order sort recent reuse lich su sap xep' },
   { id: 'history-limit', tab: 'clipboard', label: 'History limit', description: 'Keep 10–2,000 unpinned entries. Pins are always kept.', keywords: 'history maximum storage capacity keep entries gioi han lich su' },
-  { id: 'paste-permission', tab: 'clipboard', label: 'Accessibility permission', description: `Allow ${APP_NAME} to paste into the previous application.`, keywords: 'paste permission grant access quyen dan', requires: 'pastePermission' },
+  { id: 'paste-permission', tab: 'clipboard', label: 'Accessibility permission', description: 'Allow the app to paste into the previous application.', keywords: 'paste permission grant access quyen dan', requires: 'pastePermission' },
   { id: 'save-files', tab: 'clipboard', label: 'Saving files', description: 'Ask where to save each file, or save straight to a chosen folder.', keywords: 'save as file download folder png jpeg jpg webp svg txt markdown luu tep thu muc tai xuong' },
   { id: 'pin-priority', tab: 'pinned', label: 'Pinned entry priority', description: 'Reorder pins or return them to automatic order.', keywords: 'priority favourites favorites order ghim sap xep' },
   { id: 'clear-pins', tab: 'pinned', label: 'Clear pinned entries when clearing history', description: 'Choose whether clearing history also removes pins.', keywords: 'history delete clear pins protect xoa ghim' },
@@ -50,7 +48,7 @@ export const settingLinks: SettingLink[] = [
   { id: 'clear-data', tab: 'privacy', label: 'Clear history and statistics', description: 'Delete local history and usage counters after confirmation.', keywords: 'local data delete storage erase reset xoa du lieu lich su' },
   { id: 'statistics', tab: 'statistics', label: 'Copy statistics', description: 'View day, week, month and year charts or reset local counters.', keywords: 'statistics reset clear charts counts usage thong ke bieu do' },
   { id: 'about', tab: 'about', label: 'About, support and privacy policy', description: 'Find the app version, platform, help and legal links.', keywords: 'about version support terms privacy help phien ban ho tro' },
-  { id: 'updates', tab: 'about', label: 'Check for updates', description: `Look for a newer version of ${APP_NAME}.`, keywords: 'update upgrade version cap nhat', requires: 'updates' },
+  { id: 'updates', tab: 'about', label: 'Check for updates', description: 'Look for a newer version of the app.', keywords: 'update upgrade version cap nhat', requires: 'updates' },
 ]
 
 export interface SearchCapabilities {
