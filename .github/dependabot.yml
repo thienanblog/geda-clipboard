@@ -9,3 +9,19 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  - package-ecosystem: npm
+    directory: "/frontend"
+    schedule:
+      interval: weekly
+    groups:
+      frontend:
+        patterns:
+          - "*"
+    ignore:
+      # vue-tsc loads TypeScript's JavaScript compiler, which TypeScript 7 no
+      # longer exports, although vue-tsc's peer range accepts it. Grouped
+      # updates share one pull request, so this bump would fail the type check
+      # and hold back every other one. Remove this when vue-tsc supports 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
