@@ -11,8 +11,8 @@ changes and the patch version for fixes.
 
 ## [0.18.0] - 2026-12-12
 
-This version is released through the Mac App Store first. GitHub and Homebrew
-builds also gain the 0.17.0 changes with it.
+GitHub and Homebrew builds also gain the 0.17.0 changes, which were released
+through the Mac App Store only.
 
 ### Added
 
