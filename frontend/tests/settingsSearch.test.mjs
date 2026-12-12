@@ -34,3 +34,8 @@ test('search finds saving files by format and Vietnamese terms', () => {
   assert.deepEqual(ids('webp'), ['save-files'])
   assert.deepEqual(ids('lưu tệp'), ['save-files'])
 })
+
+test('search finds the notification sound by English and Vietnamese terms', () => {
+  assert.deepEqual(ids('mute'), ['notification-sound'])
+  assert.deepEqual(ids('âm thanh'), ['notification-sound'])
+})

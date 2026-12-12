@@ -54,6 +54,9 @@ type Settings struct {
 	// NotificationPreview includes clipboard content in notification bodies.
 	NotificationPreview bool `json:"notificationPreview"`
 
+	// NotificationSound plays the system alert sound with each notification.
+	NotificationSound bool `json:"notificationSound"`
+
 	// PasteOnSelect pastes into the previously focused app on selection. When
 	// false, selecting an entry only puts it on the clipboard.
 	PasteOnSelect bool `json:"pasteOnSelect"`
@@ -138,6 +141,7 @@ func Defaults() Settings {
 		NotifyOnCopy:        true,
 		NotifyOnPaste:       true,
 		NotificationPreview: true,
+		NotificationSound:   true,
 		PasteOnSelect:       true,
 		MoveToTopOnSelect:   true,
 		Hotkey:              defaultHotkey,

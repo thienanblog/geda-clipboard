@@ -201,6 +201,7 @@ export namespace settings {
 	    notifyOnCopy: boolean;
 	    notifyOnPaste: boolean;
 	    notificationPreview: boolean;
+	    notificationSound: boolean;
 	    pasteOnSelect: boolean;
 	    moveToTopOnSelect: boolean;
 	    hotkey: string;
@@ -232,6 +233,7 @@ export namespace settings {
 	        this.notifyOnCopy = source["notifyOnCopy"];
 	        this.notifyOnPaste = source["notifyOnPaste"];
 	        this.notificationPreview = source["notificationPreview"];
+	        this.notificationSound = source["notificationSound"];
 	        this.pasteOnSelect = source["pasteOnSelect"];
 	        this.moveToTopOnSelect = source["moveToTopOnSelect"];
 	        this.hotkey = source["hotkey"];

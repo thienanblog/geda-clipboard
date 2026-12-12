@@ -52,13 +52,21 @@ func send(n Notification) error {
 		defer C.free(unsafe.Pointer(cTitle))
 		defer C.free(unsafe.Pointer(cSubtitle))
 		defer C.free(unsafe.Pointer(cBody))
+		cSound := C.int(0)
+		if n.Sound {
+			cSound = 1
+		}
 
-		if rc := C.gedaNotifySend(cTitle, cSubtitle, cBody); rc == 0 {
+		if rc := C.gedaNotifySend(cTitle, cSubtitle, cBody, cSound); rc == 0 {
 			return nil
 		}
 	}
 	return sendViaOSAScript(n)
 }
+
+// fallbackSound names a file in /System/Library/Sounds. AppleScript has no way
+// to ask for the default notification sound that the bundled app uses.
+const fallbackSound = "Pop"
 
 // sendViaOSAScript is the unbundled fallback (e.g. under `wails dev`). The
 // notification is attributed to the script runner rather than to this app, but
@@ -68,6 +76,9 @@ func sendViaOSAScript(n Notification) error {
 		` with title ` + quoteAS(n.Title)
 	if n.Subtitle != "" {
 		script += ` subtitle ` + quoteAS(n.Subtitle)
+	}
+	if n.Sound {
+		script += ` sound name ` + quoteAS(fallbackSound)
 	}
 	return exec.Command("osascript", "-e", script).Run()
 }

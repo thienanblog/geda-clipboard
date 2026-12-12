@@ -30,6 +30,19 @@ func TestNotificationBodyRespectsPreviewPreference(t *testing.T) {
 	}
 }
 
+func TestItemNotificationFollowsSoundAndPreviewPreferences(t *testing.T) {
+	item := &store.Item{Kind: store.KindText, Text: "private message"}
+	cfg := settings.Defaults()
+	if got := itemNotification(cfg, item, "Copied", "from Notes"); !got.Sound || got.Body != "private message" {
+		t.Fatalf("default notification = %+v, want sound and preview", got)
+	}
+	cfg.NotificationSound = false
+	cfg.NotificationPreview = false
+	if got := itemNotification(cfg, item, "Copied", "from Notes"); got.Sound || got.Body != "Clipboard content hidden" {
+		t.Fatalf("notification with both preferences off = %+v, want silent and hidden", got)
+	}
+}
+
 func TestFileCapturePreferenceKeepsHistoryAndText(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)

@@ -21,6 +21,8 @@ changes and the patch version for fixes.
 - Preferences › Clipboard › Saving files chooses between a save panel for every
   file and saving straight into a chosen folder. Saving to a folder shows a
   confirmation in the popup with a link to Finder or Explorer.
+- Copy and reuse notifications play the system notification sound. Preferences
+  › General › Notifications turns it off.
 
 ### Changed
 
@@ -31,6 +33,19 @@ changes and the patch version for fixes.
   that updates itself through Sparkle may keep its old file name in
   `/Applications` until it is reinstalled. The Windows executable is still
   `Geda Clipboard.exe`, so a launch-at-login entry keeps pointing at it.
+
+### Fixed
+
+- Notifications sent while the app's own window is in front, including **Send a
+  test notification** in Preferences, now appear on macOS. The system asked the
+  app whether to show them and the app did not answer.
+
+### Security
+
+- On Windows, copied text can no longer reach PowerShell through a notification.
+  When a toast failed to load, which certain copied text could cause, the
+  notification library retried through a PowerShell script that expanded
+  `$(...)` in that text. Copied text is now escaped and the retry is gone.
 
 ## [0.16.0] - 2026-11-15
 

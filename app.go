@@ -407,15 +407,7 @@ func (a *App) notifyCopied(item *store.Item, isNew bool) {
 		subtitle = "from " + item.SourceApp
 	}
 
-	body := notificationBody(item, a.settings.Get().NotificationPreview)
-
-	if err := notify.Send(notify.Notification{
-		Title:    title,
-		Subtitle: subtitle,
-		Body:     body,
-	}); err != nil {
-		log.Println("notify:", err)
-	}
+	a.notifyItem(item, title, subtitle)
 }
 
 // appIcon returns a cached data URL for an app's icon.
@@ -1246,7 +1238,7 @@ func (a *App) use(id string, pasteBack bool) error {
 			if pasteBack {
 				subtitle = "Press " + pasteChord() + " to paste"
 			}
-			a.notifyUsed(item, "Copied to clipboard", subtitle)
+			a.notifyItem(item, "Copied to clipboard", subtitle)
 		}
 		return nil
 	}
@@ -1256,7 +1248,7 @@ func (a *App) use(id string, pasteBack bool) error {
 	time.Sleep(80 * time.Millisecond)
 	if !a.canFinishPopupAction(epoch, guard) {
 		if cfg.NotifyOnPaste {
-			a.notifyUsed(item, "Copied to clipboard", "Press "+pasteChord()+" to paste")
+			a.notifyItem(item, "Copied to clipboard", "Press "+pasteChord()+" to paste")
 		}
 		return nil
 	}
@@ -1272,6 +1264,7 @@ func (a *App) use(id string, pasteBack bool) error {
 		notify.Send(notify.Notification{
 			Title: "Copied, but could not paste",
 			Body:  pasteFailureHint(err),
+			Sound: cfg.NotificationSound,
 		})
 		return fmt.Errorf("paste: %w", err)
 	}
@@ -1281,7 +1274,7 @@ func (a *App) use(id string, pasteBack bool) error {
 		if target := clipboard.Frontmost(); target.Name != "" {
 			subtitle = "to " + target.Name
 		}
-		a.notifyUsed(item, "Pasted", subtitle)
+		a.notifyItem(item, "Pasted", subtitle)
 	}
 	return nil
 }
@@ -1315,13 +1308,19 @@ func notificationBody(item *store.Item, preview bool) string {
 	return notify.Summarise(item.Preview(), 120)
 }
 
-func (a *App) notifyUsed(item *store.Item, title, subtitle string) {
-	body := notificationBody(item, a.settings.Get().NotificationPreview)
-	if err := notify.Send(notify.Notification{
+// itemNotification builds the alert for an entry. Copies and reuse share it so
+// the content and sound preferences cannot apply to one and not the other.
+func itemNotification(cfg settings.Settings, item *store.Item, title, subtitle string) notify.Notification {
+	return notify.Notification{
 		Title:    title,
 		Subtitle: subtitle,
-		Body:     body,
-	}); err != nil {
+		Body:     notificationBody(item, cfg.NotificationPreview),
+		Sound:    cfg.NotificationSound,
+	}
+}
+
+func (a *App) notifyItem(item *store.Item, title, subtitle string) {
+	if err := notify.Send(itemNotification(a.settings.Get(), item, title, subtitle)); err != nil {
 		log.Println("notify:", err)
 	}
 }
@@ -1592,6 +1591,7 @@ func (a *App) SendTestNotification() error {
 		Title:    appName,
 		Subtitle: "Notifications are working",
 		Body:     "You will see an alert like this each time you copy or paste.",
+		Sound:    a.settings.Get().NotificationSound,
 	})
 }
 
