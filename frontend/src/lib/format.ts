@@ -1,13 +1,14 @@
 /** Formatting helpers shared by the popup and the detail column. */
 
 /** Formats a Go time.Time (RFC3339 string) the way the reference app does:
- *  "July 30, 2026 10:40". Returns "" for missing/unparseable values. */
+ *  "Jul 30, 2026 10:40". Returns "" for missing/unparseable values. */
 export function formatCopyTime(value: unknown): string {
   const date = toDate(value)
   if (!date) return ''
   const day = date.toLocaleDateString(undefined, {
     year: 'numeric',
-    month: 'long',
+    // Short, because the detail card clips "December 12, 2026 04:21 PM".
+    month: 'short',
     day: 'numeric',
   })
   const time = date.toLocaleTimeString(undefined, {

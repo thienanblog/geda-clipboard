@@ -93,7 +93,7 @@ var fixture = []entry{
 		Ago:    27 * time.Minute,
 	},
 	{
-		Text:   "Invoice 2026-0184 — due 30 September",
+		Text:   "Invoice 2026-0184 — due 15 January",
 		App:    "Preview",
 		Bundle: "com.apple.Preview",
 		Ago:    22 * time.Minute,
@@ -138,6 +138,10 @@ var fixture = []entry{
 	},
 }
 
+// iconPx is larger than the 32 the app captures. The store page shows the popup
+// enlarged on a Retina canvas, where a 32-pixel icon looks blurred.
+const iconPx = 128
+
 func main() {
 	home := flag.String("home", "", "throwaway home directory to write the fixture into")
 	flag.Parse()
@@ -175,7 +179,7 @@ func main() {
 		if url, ok := icons[bundleID]; ok {
 			return url
 		}
-		url := imageutil.DataURL(clipboard.AppIconPNG(bundleID, 32))
+		url := imageutil.DataURL(clipboard.AppIconPNG(bundleID, iconPx))
 		icons[bundleID] = url
 		return url
 	}
@@ -213,7 +217,7 @@ func main() {
 	// asset in git for one screenshot is a poor trade, and this way the size and
 	// the thumbnail bounds come out of the real pipeline.
 	shot := syntheticImage(1200, 750)
-	thumb, w, h, err := imageutil.Thumbnail(shot, 360, 150)
+	thumb, w, h, err := imageutil.Thumbnail(shot, 480, 240)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -239,7 +243,7 @@ func main() {
 		log.Fatal(err)
 	}
 	filePaths := []string{
-		filepath.Join(fixtureDocuments, "Q3 budget.xlsx"),
+		filepath.Join(fixtureDocuments, "Q4 budget.xlsx"),
 		filepath.Join(fixtureDocuments, "Launch notes.pdf"),
 	}
 	for _, path := range filePaths {
