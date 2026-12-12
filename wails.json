@@ -8,7 +8,7 @@
   "frontend:dev:serverUrl": "auto",
   "info": {
     "productName": "Copy That",
-    "productVersion": "0.17.0",
+    "productVersion": "0.18.0",
     "comments": "Menu bar clipboard manager with copy and paste notifications",
     "copyright": "© 2026 Ân Vũ"
   },
