@@ -96,7 +96,7 @@ To run:
 To build:
 
 - Go 1.25+ (see `go.mod`)
-- Node 18+
+- Node 20.19+ or 22.12+
 - [Wails CLI v2](https://wails.io/docs/gettingstarted/installation)
 - macOS: Xcode command line tools (the app uses cgo for AppKit)
 
