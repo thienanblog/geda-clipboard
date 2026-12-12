@@ -3,9 +3,10 @@
 package notify
 
 import (
+	"fmt"
 	"strings"
 
-	"github.com/gen2brain/beeep"
+	"git.sr.ht/~jackmordaunt/go-toast/wintoast"
 )
 
 // appID is the name Windows shows on each toast. Keep it in step with
@@ -26,8 +27,6 @@ func openSettings() error {
 }
 
 func send(n Notification) error {
-	beeep.AppName = appID
-
 	// Windows toasts have a single body, so fold the subtitle in.
 	body := n.Body
 	if n.Subtitle != "" {
@@ -43,7 +42,19 @@ func send(n Notification) error {
 		title = appID
 	}
 
-	// beeep renders a toast via the notification API, falling back to a
-	// message box style alert on older Windows builds.
-	return beeep.Notify(title, strings.TrimSpace(body), "")
+	if err := wintoast.SetAppData(wintoast.AppData{AppID: appID}); err != nil {
+		return fmt.Errorf("register toast app: %w", err)
+	}
+	// Push is called without wintoast.PowershellFallback on purpose. That
+	// fallback pastes the toast into a PowerShell string that expands $(...),
+	// so copied text could run as a command. A missed notification is the
+	// better failure.
+	doc := toastXML(title, strings.TrimSpace(body), n.Sound)
+	if err := wintoast.Push(doc); err == nil {
+		return nil
+	}
+	// wintoast reports an error the first time it runs on a thread where COM is
+	// already initialised, although the runtime is usable from then on. An
+	// error means nothing was shown, so a second attempt cannot duplicate it.
+	return wintoast.Push(doc)
 }

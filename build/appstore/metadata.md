@@ -81,7 +81,7 @@ FEATURES
 
 • Searchable history of text, images and file groups, filterable by content type or source application
 • The popup opens at the pointer, or under the menu bar icon, whichever you prefer
-• Notifications on copy and on reuse, with optional content previews
+• Notifications on copy and on reuse, with optional content previews and sound
 • Search preferences across categories and jump directly to a setting
 • Switch image and file capture independently without deleting existing history
 • Chosen entries move to the top of their history group by default; Preferences can keep their position instead, while manual pin priority stays unchanged

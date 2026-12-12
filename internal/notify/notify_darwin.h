@@ -5,8 +5,10 @@
 // UserNotifications framework.
 int gedaNotifyBundled(void);
 
+// Installs the presentation delegate and asks for permission. Safe to repeat.
 void gedaNotifyRequestPermission(void);
-int gedaNotifySend(const char *title, const char *subtitle, const char *body);
+// sound is non-zero to play the default notification sound with the banner.
+int gedaNotifySend(const char *title, const char *subtitle, const char *body, int sound);
 
 // Authorization status, matching UNAuthorizationStatus:
 // 0 not determined, 1 denied, 2 authorized, 3 provisional, 4 ephemeral.

@@ -17,7 +17,8 @@ were working in.
   Preferences can anchor it under the tray icon instead.
 - **Notifications on copy and paste**, showing the source app and a preview.
   Each can be toggled independently. Content previews can be hidden while
-  keeping alerts and application names.
+  keeping alerts and application names, and the system sound that plays with
+  them can be switched off.
 - **Text, image and file history** with Compact, Comfortable or Large image
   thumbnails. Filter by content type or source application without weakening
   full-text search. Images are stored as separate blobs; copied files remain
@@ -196,7 +197,8 @@ you in **Preferences** when either is missing.
 Without Accessibility the app still copies the entry to the clipboard — you just
 paste it yourself. Without Notifications, history still works but the alerts are
 silently dropped, which is why Preferences surfaces the status and offers a
-**Send a test notification** button.
+**Send a test notification** button. Focus and Do Not Disturb hold back both the
+banner and its sound, and the app does not detect when they are on.
 
 The App Store build does not paste for you and never asks for Accessibility.
 Sending ⌘V to another application is what that permission is for, and App

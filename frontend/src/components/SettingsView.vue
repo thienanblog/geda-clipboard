@@ -610,9 +610,14 @@ onUnmounted(() => {
             <input v-model="cfg.notificationPreview" type="checkbox" @change="save" />
             <span>Show content in notifications<em>When off, hides text, file names and image details. App names remain visible.</em></span>
           </label>
+          <label data-setting="notification-sound" :class="{ 'setting-highlight': highlightedSetting === 'notification-sound' }" class="check">
+            <input v-model="cfg.notificationSound" type="checkbox" @change="save" />
+            <span>Play a sound with notifications<em>Uses the system notification sound.</em></span>
+          </label>
           <div class="btn-row">
             <button data-search-focus class="btn" type="button" @click="sendTest">Send a test notification</button>
           </div>
+          <p class="hint">Nothing appears or plays? Focus or Do Not Disturb in your system settings silences notifications.</p>
         </section>
 
         <section data-setting="hotkey" :class="{ 'setting-highlight': highlightedSetting === 'hotkey' }" tabindex="-1">

@@ -293,11 +293,12 @@ func TestCaptureAndNotificationPreferencesMigrateAndPersist(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := manager.Get()
-	if !cfg.CaptureFiles || !cfg.NotificationPreview {
-		t.Fatal("older settings must preserve file capture and notification previews")
+	if !cfg.CaptureFiles || !cfg.NotificationPreview || !cfg.NotificationSound {
+		t.Fatal("older settings must default to file capture, notification previews and sound")
 	}
 	cfg.CaptureFiles = false
 	cfg.NotificationPreview = false
+	cfg.NotificationSound = false
 	if _, err := manager.Save(cfg); err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +306,7 @@ func TestCaptureAndNotificationPreferencesMigrateAndPersist(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := reloaded.Get(); got.CaptureFiles || got.NotificationPreview {
+	if got := reloaded.Get(); got.CaptureFiles || got.NotificationPreview || got.NotificationSound {
 		t.Fatal("explicit false preferences must survive reload")
 	}
 }

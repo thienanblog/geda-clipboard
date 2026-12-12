@@ -8,6 +8,11 @@ type Notification struct {
 	Title    string
 	Subtitle string
 	Body     string
+	// Sound plays the platform's alert sound with the notification. It is part
+	// of the notification rather than played separately, so Focus, Do Not
+	// Disturb and the per-app sound switch in the system settings all silence
+	// it.
+	Sound bool
 }
 
 // Send posts the notification. Errors are returned but are rarely actionable:
